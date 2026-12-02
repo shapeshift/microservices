@@ -29,8 +29,15 @@ describe('canonicalizeTxHash', () => {
   })
 
   it('lowercases a 0x hex hash on other chains', () => {
-    expect(canonicalizeTxHash('aptos:mainnet', '0xABC')).toBe('0xabc')
+    expect(canonicalizeTxHash('sui:35834a8a', '0xABC')).toBe('0xabc')
   })
+
+  it.each([`0x${HEX}`, `0x${HEX.toUpperCase()}`, HEX, HEX.toUpperCase()])(
+    'spells every variant of an Aptos hash with 0x: %s',
+    (hash) => {
+      expect(canonicalizeTxHash('aptos:mainnet', hash)).toBe(`0x${HEX}`)
+    },
+  )
 
   it.each([
     `0x${HEX}`,

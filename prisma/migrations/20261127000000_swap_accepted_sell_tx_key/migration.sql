@@ -13,7 +13,7 @@ SET "sellTxHash" = CASE
     OR (length(c.felt) = 63 AND c.felt COLLATE "C" < '800000000000011000000000000000000000000000000000000000000000001')
   ) THEN '0x' || CASE WHEN c.felt = '' THEN '0' ELSE c.felt END
   WHEN c.hash !~* '^(0x)?[0-9a-f]+$' THEN c.hash
-  WHEN c.namespace = 'eip155' THEN '0x' || lower(c.digits)
+  WHEN c.namespace IN ('eip155', 'aptos') THEN '0x' || lower(c.digits)
   WHEN c.namespace IN ('bip122', 'tron') THEN lower(c.digits)
   WHEN c.namespace = 'cosmos' THEN upper(c.digits)
   WHEN c.hash ~* '^0x' THEN '0x' || lower(c.digits)
@@ -52,7 +52,12 @@ contested AS (
 UPDATE "swaps" s
 SET
   "attributionStatus" = 'DISPUTED',
-  "attributionDetails" = jsonb_build_object('checked', true, 'reason', 'duplicate-claim'),
+  -- the prior verdict is kept so a reviewer can restore it
+  "attributionDetails" = jsonb_build_object(
+    'checked', true,
+    'reason', 'duplicate-claim',
+    'previous', s."attributionDetails"
+  ),
   "attributionResolvedAt" = CURRENT_TIMESTAMP
 FROM accepted a
 JOIN contested c ON c.key = a.key

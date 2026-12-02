@@ -53,6 +53,7 @@ export const canonicalizeTxHash = (chainId: string, hash: string): string => {
 
   switch (namespace) {
     case CHAIN_NAMESPACE.Evm:
+    case CHAIN_NAMESPACE.Aptos:
       return `0x${digits.toLowerCase()}`
     case CHAIN_NAMESPACE.Utxo:
     case CHAIN_NAMESPACE.Tron:
