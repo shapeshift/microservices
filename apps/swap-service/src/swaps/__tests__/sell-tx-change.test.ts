@@ -26,6 +26,12 @@ type ResetWhere = {
   OR: [{ acceptedSellTxKey: null }, { acceptedSellTxKey: { not: string } }]
 }
 
+type VerificationResetWhere = {
+  swapId: string
+  sellTxHash: { not: string }
+  verificationStatus: { not: string }
+}
+
 // one swap row, with the reset's predicate evaluated as Postgres would (a null key never equals or differs)
 const buildService = (initial: Partial<Row>) => {
   const row: Row = {
@@ -34,6 +40,7 @@ const buildService = (initial: Partial<Row>) => {
     sellAsset: { chainId: CHAIN },
     sellTxHash: H1,
     status: 'PENDING',
+    verificationStatus: 'PENDING',
     attributionStatus: 'ACCEPTED',
     attributionDetails: { checked: true, reason: 'quote-precedes-tx' },
     attributionResolvedAt: new Date(),
@@ -54,11 +61,15 @@ const buildService = (initial: Partial<Row>) => {
         Object.assign(row, args.data)
         return Promise.resolve({ ...row })
       },
-      updateMany: (args: { where: ResetWhere; data: Record<string, unknown> }) => {
-        const [, differs] = args.where.OR
+      updateMany: (args: { where: ResetWhere | VerificationResetWhere; data: Record<string, unknown> }) => {
+        const { where } = args
         const matches =
-          row.attributionStatus === args.where.attributionStatus &&
-          (row.acceptedSellTxKey === null || row.acceptedSellTxKey !== differs.acceptedSellTxKey.not)
+          'OR' in where
+            ? row.attributionStatus === where.attributionStatus &&
+              (row.acceptedSellTxKey === null || row.acceptedSellTxKey !== where.OR[1].acceptedSellTxKey.not)
+            : row.sellTxHash !== null &&
+              row.sellTxHash !== where.sellTxHash.not &&
+              row.verificationStatus !== where.verificationStatus.not
         if (matches) Object.assign(row, args.data)
         return Promise.resolve({ count: matches ? 1 : 0 })
       },
@@ -129,6 +140,37 @@ describe('sell transaction change on an accepted claim', () => {
     await service.updateSwapTxHashes({ swapId: 'swap-1', buyTxHash: '0xbuy' })
 
     expect(row).toMatchObject({ attributionStatus: 'ACCEPTED', acceptedSellTxKey: `${CHAIN}:${H1}` })
+  })
+
+  describe('verification evidence', () => {
+    const verified = {
+      status: 'SUCCESS',
+      verificationStatus: 'SUCCESS',
+      isAffiliateVerified: true,
+      affiliateVerificationDetails: { hasAffiliate: true, affiliateBps: 60 },
+      actualAffiliateFeeAmountCryptoBaseUnit: '100',
+    }
+
+    it('is cleared for the new transaction to be verified', async () => {
+      const { service, row } = buildService(verified)
+
+      await service.updateSwapTxHashes({ swapId: 'swap-1', sellTxHash: H2 })
+
+      expect(row).toMatchObject({
+        sellTxHash: H2,
+        verificationStatus: 'PENDING',
+        isAffiliateVerified: null,
+        actualAffiliateFeeAmountCryptoBaseUnit: null,
+      })
+    })
+
+    it('is kept when the same transaction is reported in another spelling', async () => {
+      const { service, row } = buildService(verified)
+
+      await service.updateSwapTxHashes({ swapId: 'swap-1', sellTxHash: H1.toUpperCase().replace(/^0X/, '0x') })
+
+      expect(row).toMatchObject(verified)
+    })
   })
 
   it('leaves a claim that was not accepted as it was', async () => {

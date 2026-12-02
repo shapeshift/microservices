@@ -251,20 +251,33 @@ export class SwapsService {
 
   // An accepted claim names the transaction it was checked against. When the swap reports a different one, the
   // claim goes back to pending and is resolved again against the new hash; a respelling of the same hash keeps it.
-  // The hash is written first so the row stays locked against an acceptance until the reset commits.
+  // Verification evidence is likewise tied to the transaction it checked, so it is cleared for the new one to be
+  // verified. The row is locked before the claim reset, so an acceptance can't land in between.
   private async writeSellTx(
     swapId: string,
     sellTxHash: string | undefined,
     chainId: string | undefined,
     data: Prisma.SwapUpdateInput,
   ) {
-    const update = this.prisma.swap.update({ where: { swapId }, data: { ...data, sellTxHash } })
-    if (!sellTxHash || !chainId) return update
+    if (!sellTxHash || !chainId) return this.prisma.swap.update({ where: { swapId }, data: { ...data, sellTxHash } })
 
     const key = acceptedSellTxKey(chainId, sellTxHash)
 
-    const [, , updated] = await this.prisma.$transaction([
-      update,
+    const [, , , updated] = await this.prisma.$transaction([
+      // stored hashes are canonical, so a respelling of the same hash keeps its evidence
+      this.prisma.swap.updateMany({
+        where: { swapId, sellTxHash: { not: sellTxHash }, verificationStatus: { not: 'PENDING' } },
+        data: {
+          verificationStatus: 'PENDING',
+          isAffiliateVerified: null,
+          affiliateVerificationDetails: Prisma.DbNull,
+          affiliateFeeAssetId: null,
+          affiliateAssetUsd: null,
+          actualBuyAmountCryptoBaseUnit: null,
+          actualAffiliateFeeAmountCryptoBaseUnit: null,
+        },
+      }),
+      this.prisma.swap.update({ where: { swapId }, data: { ...data, sellTxHash } }),
       this.prisma.swap.updateMany({
         where: {
           swapId,
@@ -812,12 +825,11 @@ export class SwapsService {
         resolvedBy: 'deadline',
       }
 
-      return toSwap(
-        await this.prisma.swap.update({
-          where: { swapId: swap.swapId },
-          data: { verificationStatus: 'FAILED', isAffiliateVerified: false, affiliateVerificationDetails },
-        }),
-      )
+      return this.writeVerification(swap, {
+        verificationStatus: 'FAILED',
+        isAffiliateVerified: false,
+        affiliateVerificationDetails,
+      })
     }
 
     const isAffiliateVerified = verificationResult.verificationStatus === 'SUCCESS' && verificationResult.hasAffiliate
@@ -831,19 +843,29 @@ export class SwapsService {
         }
       : { hasAffiliate: false, reason: verificationResult.noAffiliateReason ?? 'no result' }
 
-    return toSwap(
-      await this.prisma.swap.update({
-        where: { swapId: swap.swapId },
-        data: {
-          verificationStatus: verificationResult.verificationStatus,
-          isAffiliateVerified,
-          affiliateFeeAssetId: verificationResult.actualAffiliateFeeAssetId,
-          affiliateAssetUsd: verificationResult.actualAffiliateFeeUsd,
-          affiliateVerificationDetails,
-          actualBuyAmountCryptoBaseUnit: verificationResult.actualBuyAmountCryptoBaseUnit,
-          actualAffiliateFeeAmountCryptoBaseUnit: verificationResult.actualAffiliateFeeAmountCryptoBaseUnit,
-        },
-      }),
-    )
+    return this.writeVerification(swap, {
+      verificationStatus: verificationResult.verificationStatus,
+      isAffiliateVerified,
+      affiliateFeeAssetId: verificationResult.actualAffiliateFeeAssetId,
+      affiliateAssetUsd: verificationResult.actualAffiliateFeeUsd,
+      affiliateVerificationDetails,
+      actualBuyAmountCryptoBaseUnit: verificationResult.actualBuyAmountCryptoBaseUnit,
+      actualAffiliateFeeAmountCryptoBaseUnit: verificationResult.actualAffiliateFeeAmountCryptoBaseUnit,
+    })
+  }
+
+  // a result only stands for the transaction it checked; if the swap moved to another meanwhile, the next pass checks it
+  private async writeVerification(swap: Swap, data: Prisma.SwapUpdateManyMutationInput): Promise<Swap> {
+    const { count } = await this.prisma.swap.updateMany({
+      where: { swapId: swap.swapId, sellTxHash: swap.sellTxHash ?? null },
+      data,
+    })
+
+    if (count === 0) {
+      logger.warn(`Swap ${swap.swapId} changed its sell transaction while it was verified; verifying next pass`)
+      return swap
+    }
+
+    return toSwap(await this.prisma.swap.findUniqueOrThrow({ where: { swapId: swap.swapId } }))
   }
 }
