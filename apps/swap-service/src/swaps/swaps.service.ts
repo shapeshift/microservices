@@ -264,9 +264,11 @@ export class SwapsService {
     const key = acceptedSellTxKey(chainId, sellTxHash)
 
     const [, , , updated] = await this.prisma.$transaction([
-      // stored hashes are canonical, so a respelling of the same hash keeps its evidence
+      // stored hashes are canonical, so a respelling of the same hash keeps its evidence. Matching on the hash alone,
+      // whatever the verification state, locks the row before the hash is written, so a verification of the old
+      // hash either lands before this and is cleared, or waits and fails its hash guard.
       this.prisma.swap.updateMany({
-        where: { swapId, sellTxHash: { not: sellTxHash }, verificationStatus: { not: 'PENDING' } },
+        where: { swapId, OR: [{ sellTxHash: null }, { sellTxHash: { not: sellTxHash } }] },
         data: {
           verificationStatus: 'PENDING',
           isAffiliateVerified: null,

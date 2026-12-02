@@ -28,12 +28,21 @@ type ResetWhere = {
 
 type VerificationResetWhere = {
   swapId: string
-  sellTxHash: { not: string }
-  verificationStatus: { not: string }
+  OR: [{ sellTxHash: null }, { sellTxHash: { not: string } }]
+}
+
+const evidence = {
+  verificationStatus: 'SUCCESS',
+  isAffiliateVerified: true,
+  actualAffiliateFeeAmountCryptoBaseUnit: '100',
 }
 
 // one swap row, with the reset's predicate evaluated as Postgres would (a null key never equals or differs)
-const buildService = (initial: Partial<Row>) => {
+// `concurrentVerification` commits a verification of the first hash just before the new hash is written, guarded on
+// that hash as writeVerification is; a row lock taken earlier in the transaction makes it wait and miss its guard
+const buildService = (initial: Partial<Row>, { concurrentVerification = false } = {}) => {
+  let locked = false
+
   const row: Row = {
     swapId: 'swap-1',
     userId: 'api',
@@ -52,24 +61,26 @@ const buildService = (initial: Partial<Row>) => {
     $transaction: async (operations: Promise<unknown>[]) => {
       const results: unknown[] = []
       for (const operation of operations) results.push(await operation)
+      locked = false
       return results
     },
     swap: {
       findUnique: () => Promise.resolve({ sellAsset: row.sellAsset }),
       findUniqueOrThrow: () => Promise.resolve({ ...row }),
       update: (args: { data: Record<string, unknown> }) => {
+        if (concurrentVerification && !locked && row.sellTxHash === H1) Object.assign(row, evidence)
+        locked = true
         Object.assign(row, args.data)
         return Promise.resolve({ ...row })
       },
       updateMany: (args: { where: ResetWhere | VerificationResetWhere; data: Record<string, unknown> }) => {
         const { where } = args
         const matches =
-          'OR' in where
+          'attributionStatus' in where
             ? row.attributionStatus === where.attributionStatus &&
               (row.acceptedSellTxKey === null || row.acceptedSellTxKey !== where.OR[1].acceptedSellTxKey.not)
-            : row.sellTxHash !== null &&
-              row.sellTxHash !== where.sellTxHash.not &&
-              row.verificationStatus !== where.verificationStatus.not
+            : row.sellTxHash === null || row.sellTxHash !== where.OR[1].sellTxHash.not
+        if (matches) locked = true
         if (matches) Object.assign(row, args.data)
         return Promise.resolve({ count: matches ? 1 : 0 })
       },
@@ -153,6 +164,19 @@ describe('sell transaction change on an accepted claim', () => {
 
     it('is cleared for the new transaction to be verified', async () => {
       const { service, row } = buildService(verified)
+
+      await service.updateSwapTxHashes({ swapId: 'swap-1', sellTxHash: H2 })
+
+      expect(row).toMatchObject({
+        sellTxHash: H2,
+        verificationStatus: 'PENDING',
+        isAffiliateVerified: null,
+        actualAffiliateFeeAmountCryptoBaseUnit: null,
+      })
+    })
+
+    it('is cleared when a verification of the old transaction lands while the new one is written', async () => {
+      const { service, row } = buildService({ status: 'SUCCESS' }, { concurrentVerification: true })
 
       await service.updateSwapTxHashes({ swapId: 'swap-1', sellTxHash: H2 })
 
