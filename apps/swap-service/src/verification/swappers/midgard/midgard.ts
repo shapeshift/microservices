@@ -4,6 +4,8 @@ import type { SwapVerificationResult } from '@shapeshift/shared-types'
 import { CHAIN_NAMESPACE, fromAssetId, mayachainAssetId, thorchainAssetId } from '@shapeshiftoss/caip'
 import { bnOrZero } from '@shapeshiftoss/chain-adapters'
 import {
+  assetIdToMayaPoolAssetId,
+  assetIdToThorPoolAssetId,
   MAYACHAIN_AFFILIATE_NAME,
   mayaPoolAssetIdToAssetId,
   THORCHAIN_AFFILIATE_NAME,
@@ -57,14 +59,27 @@ const checkSwapBinding = (
   const sellCoins = sellIns.map(({ coins }) => coins[0])
   if (sellCoins.some((coin) => !coin)) return noAffiliateResult('FAILED', 'Midgard inbound carries no coin')
 
+  // a sell asset with no pool is swapped by an aggregator into a pool asset on its chain before the deposit, so the
+  // inbound carries that asset and amount rather than the swap's
+  const isLongtailSell = !config.toPoolAsset(swap.sellAsset.assetId)
+
   for (const { asset } of sellCoins) {
     const assetId = config.toAssetId(asset)
     if (!assetId) return noAffiliateResult('PENDING', `Midgard inbound asset ${asset} has no known asset id`)
+
+    if (isLongtailSell) {
+      if (fromAssetId(assetId).chainId !== swap.sellAsset.chainId) {
+        return noAffiliateResult('FAILED', 'Midgard inbound is not on the swap sell chain')
+      }
+      continue
+    }
 
     if (assetId.toLowerCase() !== swap.sellAsset.assetId.toLowerCase()) {
       return noAffiliateResult('FAILED', 'Midgard inbound asset is not the swap sell asset')
     }
   }
+
+  if (isLongtailSell) return
 
   // a partially filled streaming swap splits the deposit between its swap and refund actions
   const deposited = sellCoins
@@ -172,6 +187,7 @@ export const verifyThorchain = midgardVerifier({
   affiliate: THORCHAIN_AFFILIATE_NAME,
   nativeAsset: { asset: 'THOR.RUNE', assetId: thorchainAssetId, precision: 8 },
   toAssetId: thorPoolAssetIdToAssetId,
+  toPoolAsset: (assetId) => assetIdToThorPoolAssetId({ assetId }),
 })
 
 export const verifyMayachain = midgardVerifier({
@@ -179,4 +195,5 @@ export const verifyMayachain = midgardVerifier({
   affiliate: MAYACHAIN_AFFILIATE_NAME,
   nativeAsset: { asset: 'MAYA.CACAO', assetId: mayachainAssetId, precision: 10 },
   toAssetId: mayaPoolAssetIdToAssetId,
+  toPoolAsset: (assetId) => assetIdToMayaPoolAssetId({ assetId }),
 })

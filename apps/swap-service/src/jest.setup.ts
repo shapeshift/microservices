@@ -44,6 +44,10 @@ const MIDGARD_POOL_ASSETS: Record<string, string> = {
   'THOR.RUNE': 'cosmos:thorchain-1/slip44:931',
 }
 
+const MIDGARD_POOL_ASSET_IDS: Record<string, string> = Object.fromEntries(
+  Object.entries(MIDGARD_POOL_ASSETS).map(([asset, assetId]) => [assetId, asset]),
+)
+
 jest.mock('@shapeshiftoss/swapper', () => ({
   SwapperName: {
     Thorchain: 'THORChain',
@@ -74,6 +78,8 @@ jest.mock('@shapeshiftoss/swapper', () => ({
   // a slice of the protocols' pool lists, enough for the fixtures
   thorPoolAssetIdToAssetId: (asset: string) => MIDGARD_POOL_ASSETS[asset],
   mayaPoolAssetIdToAssetId: (asset: string) => MIDGARD_POOL_ASSETS[asset],
+  assetIdToThorPoolAssetId: ({ assetId }: { assetId: string }) => MIDGARD_POOL_ASSET_IDS[assetId],
+  assetIdToMayaPoolAssetId: ({ assetId }: { assetId: string }) => MIDGARD_POOL_ASSET_IDS[assetId],
   swappers: {},
   getTreasuryAddressFromChainId: jest.fn(),
   getSwapMetadata: (metadata: { name?: string } | undefined, name: string) => {

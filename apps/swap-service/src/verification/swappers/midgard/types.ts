@@ -29,4 +29,6 @@ export type MidgardConfig = {
   nativeAsset: { asset: string; assetId: string; precision: number }
   // maps a Midgard asset (e.g. ETH.USDC-0XA0B8…) to its asset id, undefined when the protocol's list lacks it
   toAssetId: (asset: string) => string | undefined
+  // the reverse, undefined for an asset with no pool
+  toPoolAsset: (assetId: string) => string | undefined
 }

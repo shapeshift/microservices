@@ -455,6 +455,51 @@ describe('verifyThorchain', () => {
       expect(result).toMatchObject({ verificationStatus: 'SUCCESS', hasAffiliate: true })
     })
 
+    describe('a sell asset with no pool', () => {
+      const longtailSwap = {
+        ...swap,
+        sellAsset: {
+          ...swap.sellAsset,
+          assetId: 'eip155:1/erc20:0x2222222222222222222222222222222222222222',
+          precision: 6,
+        },
+        sellAmountCryptoBaseUnit: '5000000',
+      } as Swap
+
+      it('accepts the pool asset its aggregator deposited on the same chain', async () => {
+        service = new SwapVerificationService(mockHttp(thorchainResponse).http)
+
+        const result = await service.verifySwap(longtailSwap)
+
+        expect(result).toMatchObject({ verificationStatus: 'SUCCESS', hasAffiliate: true })
+      })
+
+      it('returns FAILED when the inbound is on another chain', async () => {
+        const response = structuredClone(thorchainResponse)
+        response.actions[0].in[0].coins[0].asset = 'BTC.BTC'
+
+        service = new SwapVerificationService(mockHttp(response).http)
+
+        const result = await service.verifySwap(longtailSwap)
+
+        expect(result).toMatchObject({
+          verificationStatus: 'FAILED',
+          noAffiliateReason: 'Midgard inbound is not on the swap sell chain',
+        })
+      })
+
+      it('still compares the sender', async () => {
+        service = new SwapVerificationService(mockHttp(thorchainResponse).http)
+
+        const result = await service.verifySwap({ ...longtailSwap, sellAccountId: OTHER_ADDRESS } as Swap)
+
+        expect(result).toMatchObject({
+          verificationStatus: 'FAILED',
+          noAffiliateReason: 'Midgard inbound was not sent from the swap sell account',
+        })
+      })
+    })
+
     it('does not compare the sender of a UTXO sell, whose account is an xpub', async () => {
       const response = structuredClone(thorchainResponse)
       response.actions[0].in[0].address = 'bc1qinputaddress'
