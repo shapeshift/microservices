@@ -107,8 +107,6 @@ if (!result.success) throw new Error(`Invalid environment variables:\n${z.pretti
 
 export const env = Object.freeze({
   ...result.data,
-  VITE_UNCHAINED_MONAD_HTTP_URL: 'https://rpc.monad.xyz',
-  VITE_UNCHAINED_MONAD_WS_URL: 'wss://rpc3.monad.xyz',
   VITE_BOB_NODE_URL: 'https://rpc.gobob.xyz',
   VITE_CELO_NODE_URL: 'https://forno.celo.org',
   VITE_CRONOS_NODE_URL: 'https://evm.cronos.org',
@@ -119,12 +117,12 @@ export const env = Object.freeze({
   VITE_MANTLE_NODE_URL: 'https://rpc.mantle.xyz',
   VITE_MEGAETH_NODE_URL: 'https://mainnet.megaeth.com/rpc',
   VITE_MONAD_NODE_URL: 'https://rpc.monad.xyz',
-  VITE_NEAR_NODE_URLS: 'https://rpc.mainnet.near.org,https://near.lava.build,https://rpc.fastnear.com',
+  VITE_NEAR_NODE_URLS: 'https://rpc.fastnear.com,https://near.drpc.org,https://rpc.mainnet.near.org',
   VITE_PLASMA_NODE_URL: 'https://rpc.plasma.to',
   VITE_ROBINHOOD_NODE_URL: 'https://rpc.mainnet.chain.robinhood.com',
   VITE_SEI_NODE_URL: 'https://evm-rpc.sei-apis.com',
   VITE_SONIC_NODE_URL: 'https://rpc.soniclabs.com',
-  VITE_STARKNET_NODE_URL: 'https://rpc.starknet.lava.build',
+  VITE_STARKNET_NODE_URL: 'https://starknet-rpc.publicnode.com',
   VITE_SUI_NODE_URL: 'https://fullnode.mainnet.sui.io',
   VITE_TON_NODE_URL: 'https://toncenter.com/api/v2/jsonRPC',
   VITE_TRON_NODE_URL: 'https://api.trongrid.io',

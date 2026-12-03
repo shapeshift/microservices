@@ -152,7 +152,7 @@ Some tx hashes may stop working over time (pruned from RPC nodes, API changes). 
 3. **Starknet tx (AVNU)**: Any confirmed Starknet tx:
 
    ```bash
-   curl -s -X POST "https://rpc.starknet.lava.build" \
+   curl -s -X POST "https://starknet-rpc.publicnode.com" \
      -H "Content-Type: application/json" \
      -d '{"jsonrpc":"2.0","id":1,"method":"starknet_getTransactionReceipt","params":["0x<TX_HASH>"]}'
    # Should show execution_status: "SUCCEEDED"
@@ -228,7 +228,7 @@ VITE_UNCHAINED_ETHEREUM_HTTP_URL="https://api.ethereum.shapeshift.com"
 VITE_UNCHAINED_SOLANA_HTTP_URL="https://api.solana.shapeshift.com"
 
 # Critical for AVNU/Starknet
-VITE_STARKNET_NODE_URL="https://rpc.starknet.lava.build"
+VITE_STARKNET_NODE_URL="https://starknet-rpc.publicnode.com"
 
 # Critical for Sun.io/Tron
 VITE_TRON_NODE_URL="https://api.trongrid.io"
