@@ -300,7 +300,7 @@ sellAmountCryptoBaseUnit: swap.sellAmountCryptoBaseUnit,
 
 ### DNS errors (ENOTFOUND)
 
-A daemon/node URL is dead. Update in `.env` and restart the backend:
+A daemon/node URL is dead. Endpoints are hard-coded in `apps/swap-service/src/env.ts`, so update it there and restart; Shapeshift-hosted ones can also be switched to the other host with `SHAPESHIFT_API_PREFIX`:
 
 ```bash
 # Check DNS resolution
@@ -348,4 +348,4 @@ test-all-swappers.mjs
 | `apps/swap-service/src/verification/swap-verification.service.ts` | All 18 affiliate verifiers         |
 | `apps/swap-service/prisma/schema.prisma`                          | Swap model (53 columns)            |
 | `packages/shared-types/src/index.ts`                              | CreateSwapDto, UpdateSwapStatusDto |
-| `.env`                                                            | All RPC/API URLs                   |
+| `apps/swap-service/src/env.ts`                                    | All RPC/API URLs                   |
