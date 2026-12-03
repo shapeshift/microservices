@@ -214,46 +214,12 @@ Some tx hashes may stop working over time (pruned from RPC nodes, API changes). 
 
 ## Environment Variables That Affect Tests
 
-These `.env` values in the backend root must point to working endpoints:
+Endpoint URLs are hard-coded in `apps/swap-service/src/env.ts`. Shapeshift-hosted ones (unchained, nodes, midgard and the swapper proxy) follow `SHAPESHIFT_API_PREFIX` (`api` or `dev-api`, default `api`). The tests also need these API keys in `apps/swap-service/.env`:
 
 ```env
-# Critical for THORChain/MAYAChain (daemon URLs that resolve)
-VITE_THORCHAIN_NODE_URL="https://thornode.ninerealms.com"
-VITE_MAYACHAIN_NODE_URL="https://mayanode.mayachain.info"
-
-# Critical for EVM swappers
-VITE_UNCHAINED_ETHEREUM_HTTP_URL="https://api.ethereum.shapeshift.com"
-
-# Critical for Solana/Relay
-VITE_UNCHAINED_SOLANA_HTTP_URL="https://api.solana.shapeshift.com"
-
-# Critical for AVNU/Starknet
-VITE_STARKNET_NODE_URL="https://starknet-rpc.publicnode.com"
-
-# Critical for Sun.io/Tron
-VITE_TRON_NODE_URL="https://api.trongrid.io"
-
-# Critical for Cetus/Sui
-VITE_SUI_NODE_URL="https://fullnode.mainnet.sui.io"
-
-# Critical for STON.fi/TON
-VITE_TON_NODE_URL="https://toncenter.com/api/v2/jsonRPC"
-
-# Critical for CowSwap
-VITE_COWSWAP_BASE_URL="https://api.cow.fi"
-
-# Critical for Relay
-VITE_RELAY_API_URL="https://api.relay.link"
-
-# Critical for Across
-VITE_ACROSS_API_URL="https://api.proxy.shapeshift.com/api/v1/across"
-
-# Critical for Chainflip
-VITE_CHAINFLIP_API_URL="https://chainflip-broker.io"
 VITE_CHAINFLIP_API_KEY="09bc0796ff40435482c0a54fa6ae2784"
-
-# Critical for NEAR Intents
 VITE_NEAR_INTENTS_API_KEY="<JWT token>"
+VITE_RELAY_API_KEY="<key>"
 ```
 
 If any URL is dead (DNS failure, 5xx, etc.), the corresponding swapper will stay `PENDING` indefinitely.
