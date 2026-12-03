@@ -14,7 +14,7 @@ process.env.SERVICE_API_KEY ??= 'test-api-key'
 
 const DAY = 24 * 60 * 60 * 1000
 
-const buildService = (verifierResult: Record<string, unknown> = {}) => {
+const buildService = (verifierResult: Record<string, unknown> = {}, storedSellTxHash?: string | null) => {
   const updates: { swapId: string; data: Record<string, unknown> }[] = []
   const lookups: string[] = []
 
@@ -24,6 +24,15 @@ const buildService = (verifierResult: Record<string, unknown> = {}) => {
         updates.push({ swapId: args.where.swapId, data: args.data })
         return Promise.resolve({ ...args.data, swapId: args.where.swapId })
       },
+      // the row holds the checked hash unless a test says otherwise
+      updateMany: (args: { where: { swapId: string; sellTxHash: string | null }; data: Record<string, unknown> }) => {
+        if (storedSellTxHash !== undefined && storedSellTxHash !== args.where.sellTxHash) {
+          return Promise.resolve({ count: 0 })
+        }
+        updates.push({ swapId: args.where.swapId, data: args.data })
+        return Promise.resolve({ count: 1 })
+      },
+      findUniqueOrThrow: (args: { where: { swapId: string } }) => Promise.resolve({ swapId: args.where.swapId }),
     },
   }
 
@@ -143,6 +152,17 @@ describe('verification result', () => {
       isAffiliateVerified: false,
       affiliateVerificationDetails: { hasAffiliate: false, reason: 'Swap failed' },
     })
+  })
+
+  it('is not recorded once the swap holds another sell transaction', async () => {
+    const { service, updates } = buildService(
+      { verificationStatus: 'SUCCESS', hasAffiliate: true, affiliateBps: 40 },
+      `0x${'cd'.repeat(32)}`,
+    )
+
+    await service.verifySwap(swapOf())
+
+    expect(updates).toEqual([])
   })
 
   it('records the verified fee details of a swap with an affiliate', async () => {
@@ -286,7 +306,7 @@ describe('polling queries and writes', () => {
   const build = (prisma: Record<string, unknown>) => {
     const stub = {} as never
     return new SwapsService(
-      { swap: prisma } as never,
+      { swap: prisma, $transaction: (operations: Promise<unknown>[]) => Promise.all(operations) } as never,
       stub,
       stub,
       stub,
@@ -391,6 +411,23 @@ describe('polling queries and writes', () => {
     expect(write?.where).toMatchObject({ ...finds[0], swapId: { in: ['stalled-1', 'stalled-2'] } })
     expect(write?.data).toMatchObject({ status: 'FAILED', settledAt: expect.any(Date) as Date })
     expect(abandoned.map((swap) => swap.swapId)).toEqual(['stalled-1'])
+  })
+
+  it('stores a reported sell hash in the canonical spelling for the swap chain', async () => {
+    const writes: Record<string, unknown>[] = []
+    const service = build({
+      findUnique: () => Promise.resolve({ sellAsset: { chainId: 'cosmos:thorchain-1' } }),
+      update: (args: { where: { swapId: string }; data: Record<string, unknown> }) => {
+        writes.push(args.data)
+        return Promise.resolve({ ...args.data, swapId: args.where.swapId })
+      },
+      updateMany: () => Promise.resolve({ count: 0 }),
+      findUniqueOrThrow: () => Promise.resolve({ swapId: 'swap-1' }),
+    })
+
+    await service.updateSwapTxHashes({ swapId: 'swap-1', sellTxHash: `0x${'ab'.repeat(32)}` })
+
+    expect(writes[0]).toMatchObject({ sellTxHash: 'AB'.repeat(32) })
   })
 
   it('stamps settledAt when a swap settles, and only then', async () => {
