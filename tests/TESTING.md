@@ -246,7 +246,7 @@ VITE_COWSWAP_BASE_URL="https://api.cow.fi"
 VITE_RELAY_API_URL="https://api.relay.link"
 
 # Critical for Across
-VITE_ACROSS_API_URL="https://app.across.to/api"
+VITE_ACROSS_API_URL="https://api.proxy.shapeshift.com/api/v1/across"
 
 # Critical for Chainflip
 VITE_CHAINFLIP_API_URL="https://chainflip-broker.io"

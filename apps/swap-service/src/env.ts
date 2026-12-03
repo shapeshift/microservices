@@ -39,7 +39,6 @@ const schema = z.object({
   VITE_NEAR_INTENTS_API_KEY: z.string().min(1),
   VITE_CHAINFLIP_API_KEY: z.string().min(1),
   VITE_RELAY_API_KEY: z.string().min(1),
-  VITE_ACROSS_API_KEY: z.string().min(1),
 
   // Database
   DATABASE_URL: z.string().min(1),
@@ -132,7 +131,7 @@ export const env = Object.freeze({
   VITE_UNICHAIN_NODE_URL: 'https://mainnet.unichain.org',
   VITE_APTOS_INDEXER_URL: 'https://api.mainnet.aptoslabs.com',
   VITE_APTOS_NODE_URL: 'https://fullnode.mainnet.aptoslabs.com',
-  VITE_ACROSS_API_URL: 'https://app.across.to/api',
+  VITE_ACROSS_API_URL: 'https://api.proxy.shapeshift.com/api/v1/across',
   VITE_CHAINFLIP_API_URL: 'https://chainflip-broker.io',
   VITE_CHAINFLIP_EXPLORER_URL: 'https://explorer-service-processor.chainflip.io/graphql',
   VITE_COWSWAP_BASE_URL: 'https://api.cow.fi',
