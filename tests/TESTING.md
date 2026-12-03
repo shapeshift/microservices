@@ -152,7 +152,7 @@ Some tx hashes may stop working over time (pruned from RPC nodes, API changes). 
 3. **Starknet tx (AVNU)**: Any confirmed Starknet tx:
 
    ```bash
-   curl -s -X POST "https://rpc.starknet.lava.build" \
+   curl -s -X POST "https://starknet-rpc.publicnode.com" \
      -H "Content-Type: application/json" \
      -d '{"jsonrpc":"2.0","id":1,"method":"starknet_getTransactionReceipt","params":["0x<TX_HASH>"]}'
    # Should show execution_status: "SUCCEEDED"
@@ -214,46 +214,12 @@ Some tx hashes may stop working over time (pruned from RPC nodes, API changes). 
 
 ## Environment Variables That Affect Tests
 
-These `.env` values in the backend root must point to working endpoints:
+Endpoint URLs are hard-coded in `apps/swap-service/src/env.ts`. Shapeshift-hosted ones (unchained, nodes, midgard and the swapper proxy) follow `SHAPESHIFT_API_PREFIX` (`api` or `dev-api`, default `api`). The tests also need these API keys in `apps/swap-service/.env`:
 
 ```env
-# Critical for THORChain/MAYAChain (daemon URLs that resolve)
-VITE_THORCHAIN_NODE_URL="https://thornode.ninerealms.com"
-VITE_MAYACHAIN_NODE_URL="https://mayanode.mayachain.info"
-
-# Critical for EVM swappers
-VITE_UNCHAINED_ETHEREUM_HTTP_URL="https://api.ethereum.shapeshift.com"
-
-# Critical for Solana/Relay
-VITE_UNCHAINED_SOLANA_HTTP_URL="https://api.solana.shapeshift.com"
-
-# Critical for AVNU/Starknet
-VITE_STARKNET_NODE_URL="https://rpc.starknet.lava.build"
-
-# Critical for Sun.io/Tron
-VITE_TRON_NODE_URL="https://api.trongrid.io"
-
-# Critical for Cetus/Sui
-VITE_SUI_NODE_URL="https://fullnode.mainnet.sui.io"
-
-# Critical for STON.fi/TON
-VITE_TON_NODE_URL="https://toncenter.com/api/v2/jsonRPC"
-
-# Critical for CowSwap
-VITE_COWSWAP_BASE_URL="https://api.cow.fi"
-
-# Critical for Relay
-VITE_RELAY_API_URL="https://api.relay.link"
-
-# Critical for Across
-VITE_ACROSS_API_URL="https://api.proxy.shapeshift.com/api/v1/across"
-
-# Critical for Chainflip
-VITE_CHAINFLIP_API_URL="https://chainflip-broker.io"
 VITE_CHAINFLIP_API_KEY="09bc0796ff40435482c0a54fa6ae2784"
-
-# Critical for NEAR Intents
 VITE_NEAR_INTENTS_API_KEY="<JWT token>"
+VITE_RELAY_API_KEY="<key>"
 ```
 
 If any URL is dead (DNS failure, 5xx, etc.), the corresponding swapper will stay `PENDING` indefinitely.
@@ -334,7 +300,7 @@ sellAmountCryptoBaseUnit: swap.sellAmountCryptoBaseUnit,
 
 ### DNS errors (ENOTFOUND)
 
-A daemon/node URL is dead. Update in `.env` and restart the backend:
+A daemon/node URL is dead. Endpoints are hard-coded in `apps/swap-service/src/env.ts`, so update it there and restart; Shapeshift-hosted ones can also be switched to the other host with `SHAPESHIFT_API_PREFIX`:
 
 ```bash
 # Check DNS resolution
@@ -382,4 +348,4 @@ test-all-swappers.mjs
 | `apps/swap-service/src/verification/swap-verification.service.ts` | All 18 affiliate verifiers         |
 | `apps/swap-service/prisma/schema.prisma`                          | Swap model (53 columns)            |
 | `packages/shared-types/src/index.ts`                              | CreateSwapDto, UpdateSwapStatusDto |
-| `.env`                                                            | All RPC/API URLs                   |
+| `apps/swap-service/src/env.ts`                                    | All RPC/API URLs                   |
