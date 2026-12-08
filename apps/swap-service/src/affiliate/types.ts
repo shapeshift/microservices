@@ -1,9 +1,10 @@
 import { Type } from 'class-transformer'
-import { IsDate, IsEthereumAddress, IsInt, IsOptional, Matches, Max, Min, MinDate } from 'class-validator'
+import { IsDate, IsInt, IsOptional, Matches, Max, Min, MinDate } from 'class-validator'
 
 import type { Affiliate } from '@shapeshift/prisma'
 
 import { PaginationQueryDto } from '../swaps/types'
+import { IsEvmAddress } from '../utils/validators'
 
 import { PARTNER_CODE_REGEX } from './utils'
 
@@ -67,11 +68,11 @@ export class AffiliateSwapsQueryDto extends PaginationQueryDto {
 }
 
 export class CreateAffiliateDto {
-  @IsEthereumAddress()
+  @IsEvmAddress()
   walletAddress: string
 
   @IsOptional()
-  @IsEthereumAddress()
+  @IsEvmAddress()
   receiveAddress?: string
 
   @Matches(PARTNER_CODE_REGEX, { message: PARTNER_CODE_MESSAGE })
@@ -85,7 +86,7 @@ export class CreateAffiliateDto {
 
 export class UpdateAffiliateDto {
   @IsOptional()
-  @IsEthereumAddress()
+  @IsEvmAddress()
   receiveAddress?: string | null
 
   @IsOptional()
@@ -96,6 +97,6 @@ export class UpdateAffiliateDto {
 }
 
 export class AddAffiliateMemberDto {
-  @IsEthereumAddress()
+  @IsEvmAddress()
   walletAddress: string
 }

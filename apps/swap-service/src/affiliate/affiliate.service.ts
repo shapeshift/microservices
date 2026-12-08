@@ -1,8 +1,8 @@
 import type { OnModuleInit } from '@nestjs/common'
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common'
-import { getAddress } from 'viem'
 
 import type { Affiliate, Prisma } from '@shapeshift/prisma'
+import { normalizeEvmAddress } from '@shapeshiftoss/address-validation'
 import { bnOrZero } from '@shapeshiftoss/chain-adapters'
 
 import { PrismaService } from '../prisma/prisma.service'
@@ -74,8 +74,8 @@ export class AffiliateService implements OnModuleInit {
 
   async createAffiliate(data: CreateAffiliateDto): Promise<Affiliate> {
     const { bps, partnerCode } = data
-    const walletAddress = getAddress(data.walletAddress)
-    const receiveAddress = data.receiveAddress && getAddress(data.receiveAddress)
+    const walletAddress = normalizeEvmAddress(data.walletAddress)
+    const receiveAddress = data.receiveAddress && normalizeEvmAddress(data.receiveAddress)
 
     if (isReservedPartnerCode(partnerCode)) throw new BadRequestException('This partner code is reserved')
 
@@ -98,7 +98,7 @@ export class AffiliateService implements OnModuleInit {
     if (data.bps !== undefined) updateData.bps = data.bps
     // null clears the override so payouts fall back to walletAddress
     if (data.receiveAddress !== undefined) {
-      updateData.receiveAddress = data.receiveAddress && getAddress(data.receiveAddress)
+      updateData.receiveAddress = data.receiveAddress && normalizeEvmAddress(data.receiveAddress)
     }
 
     return this.prisma.affiliate.update({ where: { id: affiliate.id }, data: updateData })
@@ -123,8 +123,8 @@ export class AffiliateService implements OnModuleInit {
 
   // A wallet belongs to at most one affiliate across both tables so address lookups stay unambiguous
   async addMember(affiliate: Affiliate, data: { walletAddress: string; addedBy: string }): Promise<void> {
-    const walletAddress = getAddress(data.walletAddress)
-    const addedBy = getAddress(data.addedBy)
+    const walletAddress = normalizeEvmAddress(data.walletAddress)
+    const addedBy = normalizeEvmAddress(data.addedBy)
 
     await this.withClaimLocks({ walletAddress }, async (tx) => {
       const claimed = await this.resolveAffiliateByWalletAddress(walletAddress, tx)
