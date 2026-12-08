@@ -1,15 +1,19 @@
 import { Type } from 'class-transformer'
-import { IsDate, IsEthereumAddress, IsInt, IsOptional, Matches, Max, Min, MinDate } from 'class-validator'
+import { IsDate, IsInt, IsOptional, Matches, Max, Min, MinDate, NotEquals } from 'class-validator'
+import { zeroAddress } from 'viem'
 
 import type { Affiliate } from '@shapeshift/prisma'
 
 import { PaginationQueryDto } from '../swaps/types'
+import { IsEvmAddress } from '../utils/validators'
 
 import { PARTNER_CODE_REGEX } from './utils'
 
 const PARTNER_CODE_MESSAGE = 'Partner code must be 3-32 lowercase letters or numbers (e.g. mypartnercode)'
 
 const MIN_DATE = new Date(0)
+
+const ZERO_RECEIVE_ADDRESS_MESSAGE = 'receiveAddress cannot be the zero address'
 
 export type AffiliateRole = 'owner' | 'admin'
 
@@ -67,11 +71,12 @@ export class AffiliateSwapsQueryDto extends PaginationQueryDto {
 }
 
 export class CreateAffiliateDto {
-  @IsEthereumAddress()
+  @IsEvmAddress()
   walletAddress: string
 
   @IsOptional()
-  @IsEthereumAddress()
+  @IsEvmAddress()
+  @NotEquals(zeroAddress, { message: ZERO_RECEIVE_ADDRESS_MESSAGE })
   receiveAddress?: string
 
   @Matches(PARTNER_CODE_REGEX, { message: PARTNER_CODE_MESSAGE })
@@ -85,7 +90,8 @@ export class CreateAffiliateDto {
 
 export class UpdateAffiliateDto {
   @IsOptional()
-  @IsEthereumAddress()
+  @IsEvmAddress()
+  @NotEquals(zeroAddress, { message: ZERO_RECEIVE_ADDRESS_MESSAGE })
   receiveAddress?: string | null
 
   @IsOptional()
@@ -96,6 +102,6 @@ export class UpdateAffiliateDto {
 }
 
 export class AddAffiliateMemberDto {
-  @IsEthereumAddress()
+  @IsEvmAddress()
   walletAddress: string
 }

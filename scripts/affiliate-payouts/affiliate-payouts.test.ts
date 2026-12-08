@@ -241,6 +241,10 @@ describe('normalizeAddress', () => {
     expect(normalizeAddress('cosmos1abc')).toBeNull()
   })
 
+  it('rejects a mixed-case address with a bad checksum', () => {
+    expect(normalizeAddress('0xD8da6bf26964af9d7eed9e03e53415d37aa96045')).toBeNull()
+  })
+
   it('rejects the zero address', () => {
     expect(normalizeAddress('0x0000000000000000000000000000000000000000')).toBeNull()
   })

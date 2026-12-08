@@ -5908,6 +5908,16 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@shapeshiftoss/address-validation@npm:^1.1.0":
+  version: 1.1.0
+  resolution: "@shapeshiftoss/address-validation@npm:1.1.0"
+  dependencies:
+    "@noble/hashes": "npm:^1.8.0"
+    "@scure/base": "npm:^1.2.6"
+  checksum: 10/9c14472d4f9631b995c24082f682ede837d827c72a1b2303d17698ded8beb6e295db639c6bceec870c407f9bf0393e14440b55d13bcc16dc3e8908809fe6bd82
+  languageName: node
+  linkType: hard
+
 "@shapeshiftoss/bitcoinjs-lib@npm:7.0.0-shapeshift.2":
   version: 7.0.0-shapeshift.2
   resolution: "@shapeshiftoss/bitcoinjs-lib@npm:7.0.0-shapeshift.2"
@@ -18627,6 +18637,7 @@ __metadata:
     "@nestjs/websockets": "npm:^11.1.6"
     "@pulumi/kubernetes": "npm:4.23.0"
     "@pulumi/pulumi": "npm:3.160.0"
+    "@shapeshiftoss/address-validation": "npm:^1.1.0"
     "@shapeshiftoss/caip": "npm:8.19.3"
     "@shapeshiftoss/chain-adapters": "npm:11.10.0"
     "@shapeshiftoss/swapper": "npm:20.8.0"

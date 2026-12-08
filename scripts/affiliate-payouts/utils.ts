@@ -1,5 +1,7 @@
 import BigNumber from 'bignumber.js'
-import { getAddress, isAddress, zeroAddress } from 'viem'
+import { zeroAddress } from 'viem'
+
+import { isValidEvmAddress, normalizeEvmAddress } from '@shapeshiftoss/address-validation'
 
 import { ABANDONED_STATUS_PREFIX, SETTLED_STATUSES } from '../../apps/swap-service/src/swaps/constants'
 import { FEE_DEVIATION_TOLERANCE, resolvePartnerFee } from '../../apps/swap-service/src/swaps/partner-fee'
@@ -250,9 +252,8 @@ export function formatUsdc(usd: BigNumber.Value): string {
 }
 
 export function normalizeAddress(address: string | null | undefined): string | null {
-  if (!address) return null
-  if (!isAddress(address)) return null
-  const checksummed = getAddress(address)
+  if (!address || !isValidEvmAddress(address)) return null
+  const checksummed = normalizeEvmAddress(address)
   if (checksummed === zeroAddress) return null
   return checksummed
 }

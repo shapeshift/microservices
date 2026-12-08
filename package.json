@@ -56,6 +56,7 @@
     "@nestjs/websockets": "^11.1.6",
     "@pulumi/kubernetes": "4.23.0",
     "@pulumi/pulumi": "3.160.0",
+    "@shapeshiftoss/address-validation": "^1.1.0",
     "@shapeshiftoss/caip": "8.19.3",
     "@shapeshiftoss/chain-adapters": "11.10.0",
     "@shapeshiftoss/swapper": "20.8.0",
