@@ -5891,7 +5891,7 @@ __metadata:
     "@shapeshift/prisma": "workspace:*"
     "@shapeshift/shared-types": "workspace:*"
     "@shapeshift/shared-utils": "workspace:*"
-    "@shapeshiftoss/contracts": "npm:^2.1.0"
+    "@shapeshiftoss/contracts": "npm:^2.2.0"
     "@types/jsonwebtoken": "npm:^9.0.10"
     jsonwebtoken: "npm:^9.0.3"
     siwe: "npm:^3.0.0"
@@ -5957,7 +5957,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@shapeshiftoss/caip@npm:8.20.0, @shapeshiftoss/caip@npm:^8.18.0, @shapeshiftoss/caip@npm:^8.19.2, @shapeshiftoss/caip@npm:^8.19.3, @shapeshiftoss/caip@npm:^8.20.0":
+"@shapeshiftoss/caip@npm:8.20.0, @shapeshiftoss/caip@npm:^8.18.0, @shapeshiftoss/caip@npm:^8.19.3, @shapeshiftoss/caip@npm:^8.20.0":
   version: 8.20.0
   resolution: "@shapeshiftoss/caip@npm:8.20.0"
   dependencies:
@@ -6027,18 +6027,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@shapeshiftoss/contracts@npm:^2.0.0, @shapeshiftoss/contracts@npm:^2.1.0, @shapeshiftoss/contracts@npm:^2.1.3":
-  version: 2.1.3
-  resolution: "@shapeshiftoss/contracts@npm:2.1.3"
+"@shapeshiftoss/contracts@npm:^2.0.0, @shapeshiftoss/contracts@npm:^2.1.3, @shapeshiftoss/contracts@npm:^2.2.0":
+  version: 2.2.0
+  resolution: "@shapeshiftoss/contracts@npm:2.2.0"
   dependencies:
-    "@shapeshiftoss/caip": "npm:^8.19.2"
-    "@shapeshiftoss/types": "npm:^9.3.2"
-    "@shapeshiftoss/utils": "npm:^2.2.0"
+    "@shapeshiftoss/caip": "npm:^8.20.0"
+    "@shapeshiftoss/types": "npm:^9.5.0"
+    "@shapeshiftoss/utils": "npm:^2.4.0"
     "@uniswap/sdk": "npm:^3.0.3"
     ethers5: "npm:ethers@5.7.2"
     lodash: "npm:^4.17.23"
     viem: "npm:2.55.11"
-  checksum: 10/37db3448258cadf0bd259a0a5e0f0f102350d4da19b7de204954feede9c8e8704278221827c8cb18496ab21723edf2a3f1a93ea46b0b057c86da243e3838e96d
+  checksum: 10/eacaef7b887378620d1ab5e3e04a1fa61e7b5f9f54ed3aa743545cafeacbe843fd805c203e7d2c8a13d3b3745569528f8b971800407e9a89b26397f2828eeb57
   languageName: node
   linkType: hard
 
@@ -6151,7 +6151,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@shapeshiftoss/types@npm:9.5.0, @shapeshiftoss/types@npm:^9.3.2, @shapeshiftoss/types@npm:^9.4.0, @shapeshiftoss/types@npm:^9.5.0":
+"@shapeshiftoss/types@npm:9.5.0, @shapeshiftoss/types@npm:^9.4.0, @shapeshiftoss/types@npm:^9.5.0":
   version: 9.5.0
   resolution: "@shapeshiftoss/types@npm:9.5.0"
   dependencies:
@@ -6190,7 +6190,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@shapeshiftoss/utils@npm:^2.0.0, @shapeshiftoss/utils@npm:^2.2.0, @shapeshiftoss/utils@npm:^2.3.0":
+"@shapeshiftoss/utils@npm:^2.0.0, @shapeshiftoss/utils@npm:^2.3.0":
   version: 2.3.0
   resolution: "@shapeshiftoss/utils@npm:2.3.0"
   dependencies:
