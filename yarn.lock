@@ -5957,18 +5957,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@shapeshiftoss/caip@npm:8.19.3, @shapeshiftoss/caip@npm:^8.18.0, @shapeshiftoss/caip@npm:^8.19.2, @shapeshiftoss/caip@npm:^8.19.3":
-  version: 8.19.3
-  resolution: "@shapeshiftoss/caip@npm:8.19.3"
+"@shapeshiftoss/caip@npm:8.20.0, @shapeshiftoss/caip@npm:^8.18.0, @shapeshiftoss/caip@npm:^8.19.2, @shapeshiftoss/caip@npm:^8.19.3, @shapeshiftoss/caip@npm:^8.20.0":
+  version: 8.20.0
+  resolution: "@shapeshiftoss/caip@npm:8.20.0"
   dependencies:
     axios: "npm:^1.13.5"
-  checksum: 10/f999eb51eb752b95ea53fc87bddbd545939854864b21a4f6102a56188d2b269a28f1e39f89f608c5ce73823822b8764b9a70e204a774aefc826df7256a3a4f8f
+  checksum: 10/d16064c83f1fc371aa36dad4f782ea8bed1e8972a8bb70c3e3b3cf7923a64fa7e97fe3c5278fbc1f8d886bb26eaa789ed729bb8bc96f9f42e5badda300db72f2
   languageName: node
   linkType: hard
 
-"@shapeshiftoss/chain-adapters@npm:11.10.0, @shapeshiftoss/chain-adapters@npm:^11.10.0":
-  version: 11.10.0
-  resolution: "@shapeshiftoss/chain-adapters@npm:11.10.0"
+"@shapeshiftoss/chain-adapters@npm:11.11.0, @shapeshiftoss/chain-adapters@npm:^11.10.0":
+  version: 11.11.0
+  resolution: "@shapeshiftoss/chain-adapters@npm:11.11.0"
   dependencies:
     "@aptos-labs/ts-sdk": "npm:6.3.1"
     "@mysten/sui": "npm:2.31.2"
@@ -5976,12 +5976,13 @@ __metadata:
     "@near-js/providers": "npm:^2.5.1"
     "@near-js/transactions": "npm:^2.5.1"
     "@near-js/utils": "npm:^2.5.1"
-    "@shapeshiftoss/caip": "npm:^8.19.3"
+    "@shapeshiftoss/address-validation": "npm:^1.1.0"
+    "@shapeshiftoss/caip": "npm:^8.20.0"
     "@shapeshiftoss/hdwallet-core": "npm:^1.62.41"
     "@shapeshiftoss/hdwallet-ledger": "npm:^1.62.41"
-    "@shapeshiftoss/types": "npm:^9.4.0"
+    "@shapeshiftoss/types": "npm:^9.5.0"
     "@shapeshiftoss/unchained-client": "npm:^10.17.0"
-    "@shapeshiftoss/utils": "npm:^2.3.0"
+    "@shapeshiftoss/utils": "npm:^2.4.0"
     "@solana/spl-token": "npm:^0.4.9"
     "@solana/web3.js": "npm:1.98.0"
     "@ton/core": "npm:^0.62.1"
@@ -5993,11 +5994,10 @@ __metadata:
     coinselect: "npm:^3.1.13"
     ethers: "npm:6.11.1"
     lodash: "npm:^4.17.23"
-    multicoin-address-validator: "npm:^0.5.12"
     node-polyglot: "npm:^2.4.0"
     p-queue: "npm:^8.0.1"
     viem: "npm:2.55.11"
-  checksum: 10/adb31a4b50b6a5f52b76721fb2213d56acab8903174714cae9a8ec7a3b276d41bc03b48cfeaf81c87e83057966de548a3a32db88e17f5500b60d7e7261512f1e
+  checksum: 10/f4b30395f2faf8e4d009915a81356cf17e7f371f4d712e1dc67b018448ceabde3b11f4324fe04b7e1b86713628fd61fd055fece7097b4979ec195f8b4a9c69cb
   languageName: node
   linkType: hard
 
@@ -6151,13 +6151,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@shapeshiftoss/types@npm:9.4.0, @shapeshiftoss/types@npm:^9.3.2, @shapeshiftoss/types@npm:^9.4.0":
-  version: 9.4.0
-  resolution: "@shapeshiftoss/types@npm:9.4.0"
+"@shapeshiftoss/types@npm:9.5.0, @shapeshiftoss/types@npm:^9.3.2, @shapeshiftoss/types@npm:^9.4.0, @shapeshiftoss/types@npm:^9.5.0":
+  version: 9.5.0
+  resolution: "@shapeshiftoss/types@npm:9.5.0"
   dependencies:
-    "@shapeshiftoss/caip": "npm:^8.19.3"
+    "@shapeshiftoss/caip": "npm:^8.20.0"
     viem: "npm:2.55.11"
-  checksum: 10/732271abe1d42bf766931480ccc66ca7eefc809f6203a01a2d95aa69e9892ae1628dc1310049e3698db1102fe6b377c55ad21ad6a66fdb1225068485b848504d
+  checksum: 10/01a8b2f46759096c959850ba99869b6364b6689394a816cf5b2128a703e92b8bd49a7d5969c304f81c47e7714f10a3ea6143e8eea2c22be65e571c87307d0e33
   languageName: node
   linkType: hard
 
@@ -6201,6 +6201,20 @@ __metadata:
     dayjs: "npm:^1.11.3"
     lodash-es: "npm:^4.17.23"
   checksum: 10/be7420501b918c819afb9ca1ab1746cf240a22487a512b9a3c3713b0bf5bd4170c75499db31967dd7a17242cf8a9a58e1e17e0f989d36b80f353f8cf7ea4b5b7
+  languageName: node
+  linkType: hard
+
+"@shapeshiftoss/utils@npm:^2.4.0":
+  version: 2.4.0
+  resolution: "@shapeshiftoss/utils@npm:2.4.0"
+  dependencies:
+    "@shapeshiftoss/caip": "npm:^8.20.0"
+    "@shapeshiftoss/types": "npm:^9.5.0"
+    "@sniptt/monads": "npm:^0.5.10"
+    bignumber.js: "npm:^9.3.1"
+    dayjs: "npm:^1.11.3"
+    lodash-es: "npm:^4.17.23"
+  checksum: 10/fb1cca5c70ee6f6e65e17f3f05327e0bcbe9948a3d92b83d9e3b7d4f3a49c803ac701ea0c4ad0714393e180390d3d94d6c516f1e3fac7a55f7b021f432e600d2
   languageName: node
   linkType: hard
 
@@ -9844,13 +9858,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"browserify-bignum@npm:^1.3.0-2":
-  version: 1.3.0
-  resolution: "browserify-bignum@npm:1.3.0"
-  checksum: 10/83b11623d06405396ba707ec1c34ead0ba91d1f408697e330c4a8410a1b63d65c5bff125183cff0d39c4000bd6241a72db2e665b15b00506b55accbda6a8f526
-  languageName: node
-  linkType: hard
-
 "browserslist@npm:^4.24.0":
   version: 4.28.0
   resolution: "browserslist@npm:4.28.0"
@@ -10013,13 +10020,6 @@ __metadata:
     node-gyp: "npm:latest"
     node-gyp-build: "npm:^4.3.0"
   checksum: 10/335bb716d4b3bf0cee9b65d309cc40c7f858b32c6a685088a54c45bdd6e229a7a1b8a1dde464d758d913d3dcc064beb46c58cfb1093b98618aa3d78dbea753d6
-  languageName: node
-  linkType: hard
-
-"bundle@npm:^2.1.0":
-  version: 2.1.0
-  resolution: "bundle@npm:2.1.0"
-  checksum: 10/c641db17fd530fe7936e9653a46e96a41fde88bb61eae52de45b23c36900e743a82921dc1603dfadd4008610d3cf9a4246614aadeef44c7330f1130eccdc39d4
   languageName: node
   linkType: hard
 
@@ -10233,13 +10233,6 @@ __metadata:
   dependencies:
     big-integer: "npm:1.6.36"
   checksum: 10/c11a5248a325665b16ea38d176c616464058a55f3c2488e31067a0b8cb520d6c7e797c1b02a20cc0414e3e65ba270ec39e5e7cfe6080e6d711a55525e7417268
-  languageName: node
-  linkType: hard
-
-"cbor-js@npm:^0.1.0":
-  version: 0.1.0
-  resolution: "cbor-js@npm:0.1.0"
-  checksum: 10/763b1aebba89cb576874d0273976e0e51f2aec5665fd8ae05603eab3efa8bb3af6fec24d19f186ef801dfa79f9ce2486bc4b454b10b4fab0f012fd55516eb611
   languageName: node
   linkType: hard
 
@@ -10717,18 +10710,6 @@ __metadata:
   bin:
     crc32: bin/crc32.njs
   checksum: 10/824f696a5baaf617809aa9cd033313c8f94f12d15ebffa69f10202480396be44aef9831d900ab291638a8022ed91c360696dd5b1ba691eb3f34e60be8835b7c3
-  languageName: node
-  linkType: hard
-
-"crc@npm:^4.3.2":
-  version: 4.3.2
-  resolution: "crc@npm:4.3.2"
-  peerDependencies:
-    buffer: ">=6.0.3"
-  peerDependenciesMeta:
-    buffer:
-      optional: true
-  checksum: 10/daa5c340de4ccb0d248ad579d1ca1317efe89d2b3f68a124850a140e9afc17d595cdfc058bd14ea78325c0a706ac73ad94962c1efede6a2a1abf58a48ebbb9da
   languageName: node
   linkType: hard
 
@@ -14831,13 +14812,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"js-sha512@npm:^0.9.0":
-  version: 0.9.0
-  resolution: "js-sha512@npm:0.9.0"
-  checksum: 10/b2223be07a5e306c33fcf017b4844a64cc2f2fa59dcf76e99d56aca9acdc59b152ee863c79bbaa0c28e5a3f9d2a752fad4c386d5e8c02e1642a7d560bbf024a9
-  languageName: node
-  linkType: hard
-
 "js-tokens@npm:^3.0.0 || ^4.0.0, js-tokens@npm:^4.0.0":
   version: 4.0.0
   resolution: "js-tokens@npm:4.0.0"
@@ -15111,13 +15085,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"jssha@npm:^3.3.1":
-  version: 3.3.1
-  resolution: "jssha@npm:3.3.1"
-  checksum: 10/ecc3440abe95149b5c17ea38c1b8b831dbe5149e56d417dd4fb930f65bfb5a80842f3b25408957f357deb9cd8c513931b446fea6d204a111d934165a89139d7f
-  languageName: node
-  linkType: hard
-
 "just-diff-apply@npm:^5.2.0":
   version: 5.5.0
   resolution: "just-diff-apply@npm:5.5.0"
@@ -15308,13 +15275,6 @@ __metadata:
   version: 3.0.3
   resolution: "lodash.isboolean@npm:3.0.3"
   checksum: 10/b70068b4a8b8837912b54052557b21fc4774174e3512ed3c5b94621e5aff5eb6c68089d0a386b7e801d679cd105d2e35417978a5e99071750aa2ed90bffd0250
-  languageName: node
-  linkType: hard
-
-"lodash.isequal@npm:^4.5.0":
-  version: 4.5.0
-  resolution: "lodash.isequal@npm:4.5.0"
-  checksum: 10/82fc58a83a1555f8df34ca9a2cd300995ff94018ac12cc47c349655f0ae1d4d92ba346db4c19bbfc90510764e0c00ddcc985a358bdcd4b3b965abf8f2a48a214
   languageName: node
   linkType: hard
 
@@ -16060,23 +16020,6 @@ __metadata:
     uint8arrays: "npm:^3.0.0"
     varint: "npm:^6.0.0"
   checksum: 10/5a2f4418ec8b45e623b745e96a4e4b6e1cf6538f8cda8b6139c9b0fdf385db3b59c5e99e28ca5af144cb0953df0d567a86e781783446e32a654313e2ac746f0f
-  languageName: node
-  linkType: hard
-
-"multicoin-address-validator@npm:^0.5.12":
-  version: 0.5.26
-  resolution: "multicoin-address-validator@npm:0.5.26"
-  dependencies:
-    base-x: "npm:^4.0.0"
-    browserify-bignum: "npm:^1.3.0-2"
-    buffer: "npm:^6.0.3"
-    bundle: "npm:^2.1.0"
-    cbor-js: "npm:^0.1.0"
-    crc: "npm:^4.3.2"
-    js-sha512: "npm:^0.9.0"
-    jssha: "npm:^3.3.1"
-    lodash.isequal: "npm:^4.5.0"
-  checksum: 10/abe9b8b8f6598bb61700e97fed23a02dd8a95abed1f18c8ca4d8a0b622eff8fbc3c79bdca71c0b560ab7306844e0cd1586df3b15d58143a4c7961f8832920330
   languageName: node
   linkType: hard
 
@@ -18638,10 +18581,10 @@ __metadata:
     "@pulumi/kubernetes": "npm:4.23.0"
     "@pulumi/pulumi": "npm:3.160.0"
     "@shapeshiftoss/address-validation": "npm:^1.1.0"
-    "@shapeshiftoss/caip": "npm:8.19.3"
-    "@shapeshiftoss/chain-adapters": "npm:11.10.0"
+    "@shapeshiftoss/caip": "npm:8.20.0"
+    "@shapeshiftoss/chain-adapters": "npm:11.11.0"
     "@shapeshiftoss/swapper": "npm:20.8.0"
-    "@shapeshiftoss/types": "npm:9.4.0"
+    "@shapeshiftoss/types": "npm:9.5.0"
     "@shapeshiftoss/unchained-client": "npm:10.17.0"
     "@shapeshiftoss/unchained-pulumi": "npm:1.0.2"
     "@types/express": "npm:^5.0.5"

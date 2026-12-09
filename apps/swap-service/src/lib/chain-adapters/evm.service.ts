@@ -44,6 +44,7 @@ export class EvmChainAdapterService {
       this.initializeBobAdapter(chainAdapterManager)
       this.initializeElysiumAdapter(chainAdapterManager)
       this.initializeRobinhoodAdapter(chainAdapterManager)
+      this.initializeArcAdapter(chainAdapterManager)
       this.initializeSeiAdapter(chainAdapterManager)
 
       this.logger.log('All EVM chain adapters initialized successfully')
@@ -324,6 +325,16 @@ export class EvmChainAdapterService {
 
     chainAdapterManager.set(KnownChainIds.RobinhoodMainnet, robinhoodAdapter)
     this.logger.log('Robinhood chain adapter initialized')
+  }
+
+  private initializeArcAdapter(chainAdapterManager: Map<string, any>) {
+    const arcAdapter = new adapters.arc.ChainAdapter({
+      rpcUrl: env.VITE_ARC_NODE_URL,
+      getKnownTokens: () => [],
+    })
+
+    chainAdapterManager.set(KnownChainIds.ArcMainnet, arcAdapter)
+    this.logger.log('Arc chain adapter initialized')
   }
 
   private initializeSeiAdapter(chainAdapterManager: Map<string, any>) {

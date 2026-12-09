@@ -109,6 +109,7 @@ export const env = Object.freeze({
   VITE_MAYACHAIN_NODE_URL: `${httpUrl('mayachain')}/lcd`,
   VITE_THORCHAIN_MIDGARD_URL: `${httpUrl('thorchain')}/midgard/v2`,
   VITE_MAYACHAIN_MIDGARD_URL: `${httpUrl('mayachain')}/midgard/v2`,
+  VITE_ARC_NODE_URL: 'https://rpc.mainnet.arc.io',
   VITE_BOB_NODE_URL: 'https://rpc.gobob.xyz',
   VITE_CELO_NODE_URL: 'https://forno.celo.org',
   VITE_CRONOS_NODE_URL: 'https://evm.cronos.org',
