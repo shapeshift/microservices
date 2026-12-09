@@ -17,7 +17,7 @@
     "@shapeshift/prisma": "workspace:*",
     "@shapeshift/shared-types": "workspace:*",
     "@shapeshift/shared-utils": "workspace:*",
-    "@shapeshiftoss/contracts": "^2.1.0",
+    "@shapeshiftoss/contracts": "^2.2.0",
     "jsonwebtoken": "^9.0.3",
     "siwe": "^3.0.0"
   },
