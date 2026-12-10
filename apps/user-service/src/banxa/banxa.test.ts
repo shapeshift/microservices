@@ -194,6 +194,23 @@ describe('GET /banxa/quotes/:action', () => {
     expect(received[0].url).toBe(`/shapeshift/v2/quotes/buy?${query}`)
   })
 
+  test('normalizes numeric amounts to strings', async () => {
+    reply = { status: 200, body: { cryptoAmount: 0.03, fiatAmount: 100 } }
+    const response = await get(`/banxa/quotes/buy?${query}`)
+    expect(await response.json()).toMatchObject({ cryptoAmount: '0.03', fiatAmount: '100' })
+  })
+
+  test.each([
+    ['missing amounts', {}],
+    ['null amounts', { cryptoAmount: null, fiatAmount: null }],
+    ['boolean amounts', { cryptoAmount: true, fiatAmount: '100' }],
+    ['nonnumeric amounts', { cryptoAmount: 'abc', fiatAmount: '100' }],
+    ['negative amounts', { cryptoAmount: -1, fiatAmount: '100' }],
+  ])('treats a quote with %s as unavailable', async (_, body) => {
+    reply = { status: 200, body }
+    expect((await get(`/banxa/quotes/buy?${query}`)).status).toBe(503)
+  })
+
   test.each([
     ['unknown action', `/banxa/quotes/swap?${query}`],
     ['extra parameter', `/banxa/quotes/buy?${query}&partner=other`],

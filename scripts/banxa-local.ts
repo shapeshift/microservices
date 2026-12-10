@@ -25,11 +25,15 @@ const databaseUrl =
 const database = new URL(databaseUrl)
 if (!['localhost', '127.0.0.1'].includes(database.hostname) || database.pathname !== '/onramper_local')
   throw new Error('The simulator requires a local database named onramper_local')
+// BANXA_SANDBOX_API_KEY sends orders to Banxa's sandbox instead of the simulator.
+const sandboxKey = process.env.BANXA_SANDBOX_API_KEY
 Object.assign(process.env, {
   DATABASE_URL: databaseUrl,
   BANXA_CHECKOUT_ENABLED: 'true',
-  BANXA_API_URL: `http://localhost:${providerPort}/shapeshift/`,
-  BANXA_API_KEY: apiKey,
+  BANXA_API_URL: sandboxKey
+    ? 'https://api.banxa-sandbox.com/shapeshift/'
+    : `http://localhost:${providerPort}/shapeshift/`,
+  BANXA_API_KEY: sandboxKey ?? apiKey,
   BANXA_API_SECRET: '',
   BANXA_ALLOWED_ORIGINS: origins.join(','),
   TRUSTED_PROXY_IPS: '',
@@ -72,7 +76,17 @@ const provider = createServer((request, response) => {
       let raw = ''
       request.on('data', (chunk: Buffer) => (raw += chunk.toString()))
       request.on('end', () => {
-        const body = JSON.parse(raw || '{}') as Record<string, unknown>
+        const body = (() => {
+          try {
+            const parsed: unknown = JSON.parse(raw || '{}')
+            return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+              ? (parsed as Record<string, unknown>)
+              : undefined
+          } catch {
+            return undefined
+          }
+        })()
+        if (!body) return json(400, { message: 'Request body must be a JSON object.', code: '4002' })
         if (!Array.isArray(body.ipBinding) || !body.ipBinding.length)
           return json(422, { message: 'The ipBinding field is required.', code: 'IP_BINDING_MISSING' })
         if (!body.crypto || !body.fiat || !body.redirectUrl || (api[1] === 'buy' && !body.walletAddress))
@@ -147,7 +161,11 @@ async function main() {
     )
   await app.listen(apiPort, '127.0.0.1')
   console.log(`Local Banxa checkout API: http://localhost:${apiPort}`)
-  console.log(`Local Banxa simulator: http://localhost:${providerPort}`)
+  console.log(
+    sandboxKey
+      ? `Orders and quotes go to Banxa's sandbox (${process.env.BANXA_API_URL})`
+      : `Local Banxa simulator: http://localhost:${providerPort}`,
+  )
   console.log('Frontend: use the banxa:local command in the web worktree.')
   const stop = async () => {
     provider.close()

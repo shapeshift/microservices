@@ -31,7 +31,9 @@ export type BanxaOrderRequest = {
   ipBinding: IpBinding[]
 }
 
-const quoteSchema = z.looseObject({ cryptoAmount: z.coerce.string(), fiatAmount: z.coerce.string() })
+// Banxa documents amounts as decimal strings; accept plain numbers too, but never missing, null or nonnumeric values.
+const amountSchema = z.union([z.string().regex(/^\d+(?:\.\d+)?$/), z.number().nonnegative()]).transform(String)
+const quoteSchema = z.looseObject({ cryptoAmount: amountSchema, fiatAmount: amountSchema })
 const orderSchema = z.looseObject({ id: z.string(), checkoutUrl: z.string() })
 const errorSchema = z.looseObject({ message: z.string().max(300) })
 
