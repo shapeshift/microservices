@@ -10,9 +10,13 @@ async function bootstrap() {
   app.enableCors({
     origin: [
       ...(process.env.ALLOWED_ORIGINS?.split(',') || [/^http:\/\/(\w+\.)?localhost(:\d+)?$/, /\.shapeshift\.com$/]),
-      ...(process.env.ONRAMPER_ALLOWED_ORIGINS?.split(',')
-        .map((origin) => origin.trim())
-        .filter(Boolean) ?? []),
+      ...[process.env.ONRAMPER_ALLOWED_ORIGINS, process.env.BANXA_ALLOWED_ORIGINS].flatMap(
+        (origins) =>
+          origins
+            ?.split(',')
+            .map((origin) => origin.trim())
+            .filter(Boolean) ?? [],
+      ),
     ],
     credentials: true,
   })

@@ -175,6 +175,8 @@ GET    /users/account/:accountId # Get user by account ID
 POST   /users/:userId/account-id # Add account ID
 POST   /users/:userId/devices    # Register device
 GET    /users/:userId/devices    # Get user devices
+GET    /banxa/quotes/:action     # Banxa buy/sell quote (public, origin-checked)
+POST   /banxa/orders             # Create a Banxa order, returns its checkout URL (public, origin-checked)
 ```
 
 ### Swap Service Endpoints
@@ -300,3 +302,33 @@ Supported verification networks are Ethereum, Optimism, BSC, Polygon, Base, Arbi
 Register separate V2 public keys with Onramper for staging and production; keep private keys exclusively on the backend. Configure exact application and redirect origins, the paired frontend signer URL, and trusted proxy peers. HTTP provider/RPC URLs are accepted only for loopback in a non-production runtime. Test with Onramper's real staging environment before explicitly enabling production checkout. Do not restore V1 or the exposed signing secret during rollback.
 
 Separate staging and production Ed25519 keys were generated locally on 12 October 2026. Their PKCS8 private PEM files are in `apps/user-service/.env.onramper-keys/{staging,production}-private.pem`; matching SPKI public PEM files use the `-public.pem` suffix. The directory is owner-only and excluded from Git, Docker contexts, and Railway uploads. These files are local custody copies and are not automatically loaded by the service or the simulator. The production private key has been provisioned as `ONRAMPER_V2_PRIVATE_KEY` on Railway microservices → production → user-service, with redeployment skipped. Staging provisioning remains pending. The backend reads only this V2 variable and never falls back to a legacy key; do not put it in a frontend variable, tracked file, or build argument. Transfer custody to the team's approved secrets manager before removing or replacing this worktree. Register only the matching public key with Onramper.
+
+## Banxa Hosted Checkout
+
+Banxa retired browser-built referral links (`shapeshift.banxa.com/?coinType=...`) because anyone who copies one can route orders through our partner account. user-service now creates every order through Banxa's [API integration](https://docs.banxa.com/products/hosted-checkout/docs/api-integration/api-integration-overview) and returns Banxa's checkout URL, which is single-use and expires one minute after creation. The app opens it straight away. Quotes go through user-service too, so the Banxa API key stays on the server.
+
+Each order carries an `ipBinding` for the caller's address, so a checkout URL only works from the network that requested it. With `BANXA_API_SECRET` set (the secret of the same key pair as `BANXA_API_KEY`), the binding is an HMAC of the exact address. Without it, the binding is the /24 (IPv4) or /64 (IPv6) range. The binding is only as good as `clientIp`: in production, `TRUSTED_PROXY_IPS` must make it resolve the user's public address and not a proxy hop. When the resolved address is private, the order is refused rather than bound to the wrong network.
+
+Unlike Onramper, Banxa orders need no wallet signature. Banxa supports non-EVM assets and manual receive addresses, and Banxa runs its own KYC. Origin checks, per-IP and global rate limits, and IP binding stop other sites from using the endpoint as a Banxa rail.
+
+| Variable                 | Notes                                                                                                                             |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `BANXA_CHECKOUT_ENABLED` | `true` to serve quotes and orders. Defaults to off.                                                                               |
+| `BANXA_API_URL`          | Includes the partner path. Production: `https://api.banxa.com/shapeshift/`; sandbox: `https://api.banxa-sandbox.com/shapeshift/`. |
+| `BANXA_API_KEY`          | Sandbox and production keys differ. Never put this in a frontend variable.                                                        |
+| `BANXA_API_SECRET`       | Optional. Enables hashed IP binding.                                                                                              |
+| `BANXA_ALLOWED_ORIGINS`  | Exact app origins, comma-separated. Also used for the order's `redirectUrl`.                                                      |
+
+Sell orders depend on the fulfilment flow Banxa configures on the partner account. The app expects the QR code flow, where Banxa's checkout shows the deposit address. The Native Wallet flow would redirect back to the app with deposit details the app does not handle.
+
+### Local testing
+
+No Banxa credentials are needed. Start a PostgreSQL on `127.0.0.1:55439` with database `onramper_local` (`yarn onramper:db`, or `docker run --rm -p 127.0.0.1:55439:5432 -e POSTGRES_USER=onramper -e POSTGRES_PASSWORD=local-test-only -e POSTGRES_DB=onramper_local postgres:16-alpine`), then run `yarn onramper:setup` and:
+
+```bash
+yarn banxa:local
+```
+
+This serves the Banxa routes on port 3002 and a Banxa simulator on port 3998. The simulator checks the API key, requires `ipBinding`, rejects fiat amounts under 20, and serves each checkout URL once, within a minute, to a visitor inside the bound range. In the web worktree, run `pnpm run banxa:local` and open http://localhost:5173. Buy or sell ETH on Ethereum with Banxa as the provider.
+
+To use Banxa's sandbox instead, set `BANXA_API_URL=https://api.banxa-sandbox.com/shapeshift/` and the sandbox key in the user-service environment.

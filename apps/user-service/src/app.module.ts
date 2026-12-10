@@ -4,6 +4,8 @@ import { APP_GUARD } from '@nestjs/core'
 
 import { ApiKeyGuard, SecurityRateLimiter } from '@shapeshift/shared-utils'
 
+import { BanxaApi } from './banxa/banxa.api'
+import { BanxaController } from './banxa/banxa.controller'
 import { OnramperCatalogue, OnramperController } from './onramper/onramper.controller'
 import { OnramperAuthController, OnramperSessions, WalletProofVerifier } from './onramper/wallet-auth'
 import { PrismaService } from './prisma/prisma.service'
@@ -19,8 +21,8 @@ import { UsersService } from './users/users.service'
       envFilePath: ['.env', '../../.env'],
     }),
   ],
-  controllers: [UsersController, ReferralController, OnramperController, OnramperAuthController],
-  // Every route needs the shared service key except the Onramper wallet-auth routes marked PUBLIC_ACCESS.
+  controllers: [UsersController, ReferralController, OnramperController, OnramperAuthController, BanxaController],
+  // Every route needs the shared service key except the browser-facing ramp routes marked public-access.
   providers: [
     { provide: APP_GUARD, useClass: ApiKeyGuard },
     UsersService,
@@ -29,6 +31,7 @@ import { UsersService } from './users/users.service'
     OnramperCatalogue,
     OnramperSessions,
     WalletProofVerifier,
+    BanxaApi,
     SecurityRateLimiter,
     { provide: 'SECURITY_DB', useExisting: PrismaService },
   ],
