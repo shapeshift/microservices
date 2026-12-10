@@ -112,7 +112,7 @@ export class BanxaController {
   }
 
   private ip(request: Request): string {
-    const ip = clientIp(request.socket.remoteAddress, request.headers['x-forwarded-for'] as string | undefined)
+    const ip = clientIp(request.socket.remoteAddress, request.headers)
     if (ip === 'unknown') throw new ServiceUnavailableException('Client address unavailable')
     return ip
   }

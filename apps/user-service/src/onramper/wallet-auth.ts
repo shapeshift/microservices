@@ -82,11 +82,7 @@ export class OnramperSessions {
   ) {}
 
   async authenticate(request: Request): Promise<OnramperSession> {
-    await this.limits.consume(
-      'onramper-auth-ip',
-      clientIp(request.socket.remoteAddress, request.headers['x-forwarded-for'] as string | undefined),
-      60,
-    )
+    await this.limits.consume('onramper-auth-ip', clientIp(request.socket.remoteAddress, request.headers), 60)
     const header = request.headers.authorization
     const token = typeof header === 'string' && /^Bearer [a-f0-9]{64}$/.test(header) ? header.slice(7) : undefined
     if (!token) throw new UnauthorizedException('Wallet authentication required')
@@ -128,11 +124,7 @@ export class OnramperAuthController {
 
   private async limit(request: Request, scope: string) {
     await this.limits.consume(`${scope}-global`, 'all', 300)
-    await this.limits.consume(
-      scope,
-      clientIp(request.socket.remoteAddress, request.headers['x-forwarded-for'] as string | undefined),
-      10,
-    )
+    await this.limits.consume(scope, clientIp(request.socket.remoteAddress, request.headers), 10)
     const origin = request.headers.origin
     if (!origin || !checkoutOrigins().includes(origin)) throw new BadRequestException('Unsupported application origin')
     return origin

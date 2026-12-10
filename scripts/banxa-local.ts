@@ -102,7 +102,7 @@ const provider = createServer((request, response) => {
     if (!order) return html(404, '<h1>Unknown order</h1>')
     if (order.opened) return html(410, '<h1>Checkout already opened</h1><p>Checkout URLs are single-use.</p>')
     if (Date.now() - order.createdAt > 60_000) return html(410, '<h1>Checkout expired</h1>')
-    const visitor = clientIp(request.socket.remoteAddress, undefined)
+    const visitor = clientIp(request.socket.remoteAddress)
     const expected = JSON.stringify(order.body.ipBinding)
     if (JSON.stringify(ipBinding(visitor)) !== expected)
       return html(403, `<h1>IP binding mismatch</h1><p>${escapeHtml(visitor)} is outside ${escapeHtml(expected)}</p>`)
