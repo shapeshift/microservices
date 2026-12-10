@@ -86,11 +86,7 @@ export class OnramperController {
     await this.limits.consume('onramper-global', 'all', 1000)
     const origin = request.headers.origin
     if (!origin || !checkoutOrigins().includes(origin)) throw new BadRequestException('Unsupported application origin')
-    await this.limits.consume(
-      'onramper-ip',
-      clientIp(request.socket.remoteAddress, request.headers['x-forwarded-for'] as string | undefined),
-      30,
-    )
+    await this.limits.consume('onramper-ip', clientIp(request.socket.remoteAddress, request.headers), 30)
     const apiKey = process.env.ONRAMPER_API_KEY
     const privateKey = process.env.ONRAMPER_V2_PRIVATE_KEY
     if (!apiKey || !privateKey) throw new ServiceUnavailableException('Onramper signing is not configured')
@@ -137,11 +133,7 @@ export class OnramperController {
     const parsed = z.strictObject({ token: z.string().regex(/^[a-f0-9]{64}$/) }).safeParse(body)
     if (!parsed.success || !z.uuid().safeParse(id).success) throw new BadRequestException('Invalid checkout intent')
     await this.limits.consume('onramper-redeem-global', 'all', 1000)
-    await this.limits.consume(
-      'onramper-redeem-ip',
-      clientIp(request.socket.remoteAddress, request.headers['x-forwarded-for'] as string | undefined),
-      30,
-    )
+    await this.limits.consume('onramper-redeem-ip', clientIp(request.socket.remoteAddress, request.headers), 30)
     const intent = await this.db.onramperIntent.findUnique({ where: { id } })
     if (
       !intent ||
