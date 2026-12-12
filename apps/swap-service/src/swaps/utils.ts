@@ -1,9 +1,6 @@
 import { Logger } from '@nestjs/common'
 import axios from 'axios'
 
-import type { Swap as PrismaSwap } from '@shapeshift/prisma'
-import type { CreateSwapDto, SwapStatus } from '@shapeshift/shared-types'
-import { baseUnitToPrecision } from '@shapeshift/shared-utils'
 import { mayachainAssetId, thorchainAssetId } from '@shapeshiftoss/caip'
 import { bnOrZero } from '@shapeshiftoss/chain-adapters'
 import type { Swap as SwapperSwap, SwapMetadata, SwapperName } from '@shapeshiftoss/swapper'
@@ -11,6 +8,7 @@ import { swappers } from '@shapeshiftoss/swapper'
 import type { Asset } from '@shapeshiftoss/types'
 
 import type { BlockTimeLookup } from '../lib/block-time.service'
+import type { Swap as PrismaSwap } from '../prisma/client'
 import { getAssetPriceUsd, getAssetPriceUsdAt } from '../utils/pricing'
 
 import {
@@ -24,7 +22,14 @@ import {
   SETTLED_STATUSES,
 } from './constants'
 import type { FeeResult } from './partner-fee'
-import type { AffiliateVerificationDetails, AttributionVerdict, StatusNotification, Swap, UsdPrices } from './types'
+import type {
+  AffiliateVerificationDetails,
+  AttributionVerdict,
+  CreateSwapDto,
+  Swap,
+  SwapStatus,
+  UsdPrices,
+} from './types'
 
 const logger = new Logger('SwapsService')
 
@@ -157,13 +162,6 @@ export const describeError = (error: unknown): string => {
   return 'Unknown error'
 }
 
-// formatAmount up to 8 decimals, no trailing zeros
-export const formatAmount = (amount: string | number): string => {
-  return bnOrZero(amount)
-    .toFixed(8)
-    .replace(/\.?0+$/, '')
-}
-
 // The partner's share of the affiliate fee in USD, as an exact string. Multiplies before dividing
 // (feeUsd × partnerBps ÷ verifiedBps) so the result stays precise — computing a partnerBps/verifiedBps
 // rate first (e.g. 50/60) would introduce lossy-float artifacts. Capped at the whole fee.
@@ -179,7 +177,7 @@ export const computeSellAmountUsd = (
   sellAssetUsd: string | null,
 ): number | null => {
   if (!sellAssetUsd) return null
-  return bnOrZero(baseUnitToPrecision(sellAmountCryptoBaseUnit, precision)).times(sellAssetUsd).toNumber()
+  return bnOrZero(sellAmountCryptoBaseUnit).shiftedBy(-precision).times(sellAssetUsd).toNumber()
 }
 
 export const fetchUsdPrices = async (data: CreateSwapDto): Promise<Omit<UsdPrices, 'affiliateAssetUsd'>> => {
@@ -229,35 +227,6 @@ export const resolveMissingPrices = async (
   ) as Partial<UsdPrices>
 }
 
-export const buildStatusNotification = (swap: Swap): StatusNotification | null => {
-  const { sellAsset, buyAsset } = swap
-
-  const sellAmountCryptoPrecision = baseUnitToPrecision(swap.sellAmountCryptoBaseUnit, sellAsset.precision)
-  const sellAmount = formatAmount(sellAmountCryptoPrecision)
-
-  switch (swap.status) {
-    case 'SUCCESS': {
-      const buyAmountCryptoBaseUnit = swap.actualBuyAmountCryptoBaseUnit ?? swap.expectedBuyAmountCryptoBaseUnit
-      const buyAmoutCryptoPrecision = baseUnitToPrecision(buyAmountCryptoBaseUnit, buyAsset.precision)
-      const buyAmount = formatAmount(buyAmoutCryptoPrecision)
-
-      return {
-        title: 'Swap Completed!',
-        body: `Your swap of ${sellAmount} ${sellAsset.symbol} for ${buyAmount} ${buyAsset.symbol} is complete.`,
-        type: 'SWAP_COMPLETED',
-      }
-    }
-    case 'FAILED':
-      return {
-        title: 'Swap Failed',
-        body: `Your swap of ${sellAmount} ${sellAsset.symbol} for ${buyAsset.symbol} failed.`,
-        type: 'SWAP_FAILED',
-      }
-    default:
-      return null
-  }
-}
-
 const resolveActualFeeUsd = (swap: Swap, assetPrecisions?: ReadonlyMap<string, number>): number | null => {
   const amount = swap.actualAffiliateFeeAmountCryptoBaseUnit
   if (!amount || !swap.affiliateFeeAssetId) return null
@@ -292,7 +261,7 @@ const resolveActualFeeUsd = (swap: Swap, assetPrecisions?: ReadonlyMap<string, n
 
   if (!priceUsd || precision === null) return null
 
-  return bnOrZero(amount).div(bnOrZero(10).pow(precision)).times(priceUsd).toNumber()
+  return bnOrZero(amount).shiftedBy(-precision).times(priceUsd).toNumber()
 }
 
 export const calculateFeeForSwap = (swap: Swap, assetPrecisions?: ReadonlyMap<string, number>): FeeResult | null => {

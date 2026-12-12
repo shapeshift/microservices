@@ -1,6 +1,7 @@
 import * as fs from 'fs'
 import * as path from 'path'
 
+import { createPrismaAdapter, PrismaClient } from '../../apps/swap-service/src/prisma/client'
 import { DAY_MS, RESOLUTION_DEADLINE_MS } from '../../apps/swap-service/src/swaps/constants'
 import {
   calculateFeeForSwap,
@@ -10,7 +11,6 @@ import {
   toSwap,
 } from '../../apps/swap-service/src/swaps/utils'
 import { getAssetPrecisions } from '../../apps/swap-service/src/utils/assets'
-import { createPrismaAdapter, PrismaClient } from '../../packages/prisma'
 
 import type { PartnerPayout, PayoutRecord } from './types'
 import {

@@ -1,12 +1,10 @@
 import { HttpService } from '@nestjs/axios'
 import { Injectable, Logger } from '@nestjs/common'
 
-import { SwapVerificationResult } from '@shapeshift/shared-types'
-
 import type { Swap } from '../swaps/types'
 
 import { verifiers } from './registry'
-import type { VerifierDeps } from './types'
+import type { SwapVerificationResult, VerifierDeps } from './types'
 import { checkAffiliateBps, noAffiliateResult } from './utils'
 
 @Injectable()

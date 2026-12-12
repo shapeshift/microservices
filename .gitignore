@@ -3,7 +3,7 @@ dist
 node_modules
 .turbo
 /generated/prisma
-packages/prisma/src/generated
+apps/swap-service/src/prisma/generated
 
 # Payout artifacts
 /scripts/payouts/

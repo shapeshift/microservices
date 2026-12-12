@@ -7,10 +7,6 @@ jest.mock('@shapeshiftoss/unchained-client', () => ({ TxStatus: {} }))
 // contracts reaches lodash-es, which is ESM for the same reason, and only the block time lookup needs it.
 jest.mock('@shapeshiftoss/contracts', () => ({ viemClientByChainId: {} }))
 
-process.env.NOTIFICATIONS_SERVICE_URL ??= 'http://notifications.test'
-process.env.USER_SERVICE_URL ??= 'http://user.test'
-process.env.SERVICE_API_KEY ??= 'test-api-key'
-
 const TX = '0xsharedtx'
 const BLOCK_TIME = Math.floor(Date.UTC(2026, 8, 7, 15, 13, 56) / 1000)
 

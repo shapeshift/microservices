@@ -8,7 +8,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['eslint.config.mjs', '**/dist/**', '**/node_modules/**', 'packages/prisma/src/generated/**'],
+    ignores: ['eslint.config.mjs', '**/dist/**', '**/node_modules/**', 'apps/swap-service/src/prisma/generated/**'],
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,

@@ -1,11 +1,8 @@
-import { Body, Controller, Get, NotFoundException, Param, ParseDatePipe, Post, Query } from '@nestjs/common'
-
-import type { CreateSwapDto } from '@shapeshift/shared-types'
+import { Body, Controller, Get, NotFoundException, Param, Post, Query } from '@nestjs/common'
 
 import { SwapsService } from './swaps.service'
+import type { CreateSwapDto } from './types'
 import { PaginationQueryDto } from './types'
-
-const OptionalDatePipe = new ParseDatePipe({ optional: true })
 
 @Controller('swaps')
 export class SwapsController {
@@ -31,14 +28,5 @@ export class SwapsController {
   @Get('account/:accountId')
   async getSwapsByAccountId(@Param('accountId') accountId: string, @Query() query: PaginationQueryDto) {
     return this.swapsService.getSwapsByAccountId(accountId, query)
-  }
-
-  @Get('referral-fees/:referralCode')
-  async getReferralFees(
-    @Param('referralCode') referralCode: string,
-    @Query('startDate', OptionalDatePipe) startDate?: Date,
-    @Query('endDate', OptionalDatePipe) endDate?: Date,
-  ) {
-    return this.swapsService.calculateReferralFees(referralCode, startDate, endDate)
   }
 }

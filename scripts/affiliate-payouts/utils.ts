@@ -3,9 +3,9 @@ import { zeroAddress } from 'viem'
 
 import { isValidEvmAddress, normalizeEvmAddress } from '@shapeshiftoss/address-validation'
 
+import type { Swap as PrismaSwap } from '../../apps/swap-service/src/prisma/client'
 import { ABANDONED_STATUS_PREFIX, SETTLED_STATUSES } from '../../apps/swap-service/src/swaps/constants'
 import { FEE_DEVIATION_TOLERANCE, resolvePartnerFee } from '../../apps/swap-service/src/swaps/partner-fee'
-import type { Swap as PrismaSwap } from '../../packages/prisma'
 
 import type {
   AggregateResult,

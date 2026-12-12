@@ -1,9 +1,21 @@
 import type { HttpService } from '@nestjs/axios'
 import type { Logger } from '@nestjs/common'
 
-import type { SwapVerificationResult } from '@shapeshift/shared-types'
-
+import type { VerificationStatus } from '../prisma/client'
 import type { Swap } from '../swaps/types'
+
+export interface SwapVerificationResult {
+  verificationStatus: VerificationStatus
+  hasAffiliate: boolean
+  affiliateBps?: number
+  affiliateAddress?: string
+  verifiedSellAmountCryptoBaseUnit?: string
+  actualBuyAmountCryptoBaseUnit: string | undefined
+  actualAffiliateFeeAmountCryptoBaseUnit: string | undefined
+  actualAffiliateFeeAssetId?: string
+  actualAffiliateFeeUsd?: string
+  noAffiliateReason?: string
+}
 
 export type VerifierDeps = {
   http: HttpService

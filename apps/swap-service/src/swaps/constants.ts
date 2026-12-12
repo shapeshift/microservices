@@ -3,7 +3,6 @@ export const HOUR_MS = 60 * MINUTE_MS
 export const DAY_MS = 24 * HOUR_MS
 
 export const SHAPESHIFT_BPS = 10
-export const REFERRER_FEE_RATE = 0.1
 export const PENDING_TIMEOUT_MS = DAY_MS
 export const ACTIVE_STATUSES = ['IDLE', 'PENDING']
 export const SETTLED_STATUSES = ['SUCCESS', 'FAILED']

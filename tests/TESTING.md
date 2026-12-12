@@ -6,18 +6,16 @@ This guide covers how to run the full swapper test suite that validates all 18 s
 
 ### Services Running
 
-All 3 backend NestJS services must be running:
+The swap service must be running:
 
 ```bash
 # From shapeshift-backend root
 yarn start:dev
 ```
 
-| Service               | Port | Database                             |
-| --------------------- | ---- | ------------------------------------ |
-| swap-service          | 3001 | `swap_service` (PostgreSQL)          |
-| user-service          | 3002 | `user_service` (PostgreSQL)          |
-| notifications-service | 3003 | `notifications_service` (PostgreSQL) |
+| Service      | Port | Database                     |
+| ------------ | ---- | ---------------------------- |
+| swap-service | 3001 | `microservices` (PostgreSQL) |
 
 PostgreSQL must be running on `localhost:5432` (Docker).
 
@@ -238,7 +236,7 @@ Every test swap requires these fields:
   expectedBuyAmountCryptoBaseUnit: string;
   source: string;              // "test-script"
   swapperName: string;         // Must match SwapperName enum display value
-  sellAccountId: string;       // Gets hashed by hashAccountId()
+  sellAccountId: string;
   receiveAddress?: string;     // REQUIRED for Cetus, Solana — some swappers use it
   metadata?: Record<string, any>; // Relay needs relayTransactionMetadata here
   affiliateAddress?: string;   // Our affiliate address for verification
@@ -320,7 +318,7 @@ test-all-swappers.mjs
   |     |
   |     +-- swaps.controller.ts -> swaps.service.ts createSwap()
   |           |
-  |           +-- Prisma insert into swap_service.swaps table
+  |           +-- Prisma insert into swaps table
   |
   +-- [5s cron] swap-polling.service.ts pollPendingSwaps()
         |
@@ -346,6 +344,6 @@ test-all-swappers.mjs
 | `apps/swap-service/src/swaps/swaps.controller.ts`                 | REST endpoints                     |
 | `apps/swap-service/src/polling/swap-polling.service.ts`           | 5s cron loop                       |
 | `apps/swap-service/src/verification/swap-verification.service.ts` | All 18 affiliate verifiers         |
-| `apps/swap-service/prisma/schema.prisma`                          | Swap model (53 columns)            |
-| `packages/shared-types/src/index.ts`                              | CreateSwapDto, UpdateSwapStatusDto |
+| `prisma/schema/swap-service.prisma`                               | Swap model (53 columns)            |
+| `apps/swap-service/src/swaps/types.ts`                            | CreateSwapDto, UpdateSwapStatusDto |
 | `apps/swap-service/src/env.ts`                                    | All RPC/API URLs                   |

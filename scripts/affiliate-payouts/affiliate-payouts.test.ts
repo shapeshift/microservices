@@ -1,7 +1,7 @@
 import BigNumber from 'bignumber.js'
 import { getAddress } from 'viem'
 
-import type { Swap as PrismaSwap } from '../../packages/prisma'
+import type { Swap as PrismaSwap } from '../../apps/swap-service/src/prisma/client'
 
 import type { FeeDeps, FeeResult, PartnerAccrual } from './types'
 import {

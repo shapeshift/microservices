@@ -1,10 +1,10 @@
 import type { OnModuleInit } from '@nestjs/common'
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common'
 
-import type { Affiliate, Prisma } from '@shapeshift/prisma'
 import { normalizeEvmAddress } from '@shapeshiftoss/address-validation'
 import { bnOrZero } from '@shapeshiftoss/chain-adapters'
 
+import type { Affiliate, Prisma } from '../prisma/client'
 import { PrismaService } from '../prisma/prisma.service'
 import { SHAPESHIFT_BPS } from '../swaps/constants'
 import { resolvePartnerFee } from '../swaps/partner-fee'

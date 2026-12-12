@@ -30,10 +30,6 @@ jest.mock('../swapper-config', () => ({
   buildChainAdapterAsserts: () => ({}),
 }))
 
-process.env.NOTIFICATIONS_SERVICE_URL ??= 'http://notifications.test'
-process.env.USER_SERVICE_URL ??= 'http://user.test'
-process.env.SERVICE_API_KEY ??= 'test-api-key'
-
 const asset = { assetId: 'eip155:1/slip44:60', chainId: 'eip155:1', symbol: 'ETH', name: 'Ethereum', precision: 18 }
 
 const row = (overrides: Partial<Swap> = {}) => ({

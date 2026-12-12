@@ -9,7 +9,6 @@ const schema = z.object({
   PORT: z.string().min(1).optional(),
 
   // Security
-  ACCOUNT_ID_SALT: z.string().min(1),
   SIWE_JWT_SECRET: z.string().min(1),
   SIWE_ALLOWED_ORIGINS: z
     .string()
@@ -45,10 +44,6 @@ const schema = z.object({
 
   // Shapeshift-hosted APIs
   SHAPESHIFT_API_PREFIX: z.enum(['api', 'dev-api']).default('api'),
-
-  // Service URLs
-  NOTIFICATIONS_SERVICE_URL: z.url(),
-  USER_SERVICE_URL: z.url(),
 })
 
 const result = schema.safeParse(process.env)
