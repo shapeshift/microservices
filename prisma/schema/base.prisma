@@ -1,6 +1,6 @@
 generator client {
   provider        = "prisma-client"
-  output          = "../../packages/prisma/src/generated"
+  output          = "../../apps/swap-service/src/prisma/generated"
   moduleFormat    = "cjs"
   previewFeatures = ["postgresqlExtensions"]
 }

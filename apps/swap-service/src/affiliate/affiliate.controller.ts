@@ -12,8 +12,7 @@ import {
   UseGuards,
 } from '@nestjs/common'
 
-import type { Affiliate } from '@shapeshift/prisma'
-
+import type { Affiliate } from '../prisma/client'
 import { SHAPESHIFT_BPS } from '../swaps/constants'
 
 import { AffiliateService } from './affiliate.service'

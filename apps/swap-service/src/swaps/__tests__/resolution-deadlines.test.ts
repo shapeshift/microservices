@@ -8,10 +8,6 @@ jest.mock('@shapeshiftoss/unchained-client', () => ({ TxStatus: {} }))
 // contracts reaches lodash-es, which is ESM for the same reason, and only the block time lookup needs it.
 jest.mock('@shapeshiftoss/contracts', () => ({ viemClientByChainId: {} }))
 
-process.env.NOTIFICATIONS_SERVICE_URL ??= 'http://notifications.test'
-process.env.USER_SERVICE_URL ??= 'http://user.test'
-process.env.SERVICE_API_KEY ??= 'test-api-key'
-
 const DAY = 24 * 60 * 60 * 1000
 
 const buildService = (verifierResult: Record<string, unknown> = {}) => {
@@ -401,13 +397,6 @@ describe('polling queries and writes', () => {
         return Promise.resolve({ ...args.data, swapId: args.where.swapId })
       },
     })
-    jest
-      .spyOn(
-        service as unknown as { sendStatusUpdateNotification: () => Promise<void> },
-        'sendStatusUpdateNotification',
-      )
-      .mockResolvedValue()
-
     await service.updateSwapStatus({ swapId: 'swap-1', status: 'SUCCESS' })
     await service.updateSwapStatus({ swapId: 'swap-1', status: 'PENDING' })
 

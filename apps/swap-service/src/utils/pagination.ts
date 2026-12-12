@@ -1,4 +1,4 @@
-import type { Prisma } from '@shapeshift/prisma'
+import type { Prisma } from '../prisma/client'
 
 export function swapCursorArgs(
   limit: number,

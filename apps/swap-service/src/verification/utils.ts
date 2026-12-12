@@ -1,8 +1,9 @@
-import type { SwapVerificationResult } from '@shapeshift/shared-types'
 import type { SwapMetadata, SwapperMetadata } from '@shapeshiftoss/swapper'
 import * as swapper from '@shapeshiftoss/swapper'
 
 import type { Swap } from '../swaps/types'
+
+import type { SwapVerificationResult } from './types'
 
 export const getSwapMetadata = <T extends SwapperMetadata['name']>(
   metadata: SwapMetadata,

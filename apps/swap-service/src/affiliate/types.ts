@@ -2,8 +2,7 @@ import { Type } from 'class-transformer'
 import { IsDate, IsInt, IsOptional, Matches, Max, Min, MinDate, NotEquals } from 'class-validator'
 import { zeroAddress } from 'viem'
 
-import type { Affiliate } from '@shapeshift/prisma'
-
+import type { Affiliate } from '../prisma/client'
 import { PaginationQueryDto } from '../swaps/types'
 import { IsEvmAddress } from '../utils/validators'
 

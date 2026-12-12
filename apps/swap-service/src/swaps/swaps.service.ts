@@ -6,9 +6,6 @@ import {
   NotFoundException,
 } from '@nestjs/common'
 
-import { Prisma } from '@shapeshift/prisma'
-import { CreateSwapDto, Fees, SwapStatus, SwapStatusResponse, UpdateSwapStatusDto } from '@shapeshift/shared-types'
-import { NotificationsServiceClient, UserServiceClient } from '@shapeshift/shared-utils'
 import { swappers } from '@shapeshiftoss/swapper'
 import { TxStatus } from '@shapeshiftoss/unchained-client'
 
@@ -24,6 +21,7 @@ import { TonChainAdapterService } from '../lib/chain-adapters/ton.service'
 import { TronChainAdapterService } from '../lib/chain-adapters/tron.service'
 import { UtxoChainAdapterService } from '../lib/chain-adapters/utxo.service'
 import { DepositDetectionService } from '../lib/deposit-detection.service'
+import type { Prisma } from '../prisma/client'
 import { PrismaService } from '../prisma/prisma.service'
 import { getNextCursor, swapCursorArgs } from '../utils/pagination'
 import { VERIFIABLE_SWAPPERS } from '../verification/registry'
@@ -38,22 +36,21 @@ import {
   HOUR_MS,
   MISSING_PRICE_BATCH_SIZE,
   PENDING_TIMEOUT_MS,
-  REFERRER_FEE_RATE,
 } from './constants'
 import { buildChainAdapterAsserts, getSwapperConfig } from './swapper-config'
 import type {
   AffiliateVerificationDetails,
-  AggregateFeesParams,
   AttributionDetails,
   AttributionVerdict,
-  FeeTotals,
+  CreateSwapDto,
   PaginatedSwaps,
   Swap,
+  SwapStatus,
+  SwapStatusResponse,
+  UpdateSwapStatusDto,
 } from './types'
 import { PaginationQueryDto } from './types'
 import {
-  buildStatusNotification,
-  calculateFeeForSwap,
   computeSellAmountUsd,
   describeError,
   fetchUsdPrices,
@@ -79,8 +76,6 @@ const pendingTxWhere = (): Prisma.SwapWhereInput => ({
 
 @Injectable()
 export class SwapsService {
-  private readonly notificationsClient: NotificationsServiceClient
-  private readonly userServiceClient: UserServiceClient
   private readonly chainAdapterAsserts: ReturnType<typeof buildChainAdapterAsserts>
 
   constructor(
@@ -99,8 +94,6 @@ export class SwapsService {
     private blockTimeService: BlockTimeService,
     private depositDetectionService: DepositDetectionService,
   ) {
-    this.notificationsClient = new NotificationsServiceClient()
-    this.userServiceClient = new UserServiceClient()
     this.chainAdapterAsserts = buildChainAdapterAsserts({
       evmChainAdapterService,
       utxoChainAdapterService,
@@ -117,19 +110,13 @@ export class SwapsService {
 
   async createSwap(data: CreateSwapDto): Promise<Swap> {
     try {
-      const [referralCode, prices, partner] = await Promise.all([
-        this.getReferralCode(data.userId),
-        fetchUsdPrices(data),
-        this.resolvePartner(data),
-      ])
+      const [prices, partner] = await Promise.all([fetchUsdPrices(data), this.resolvePartner(data)])
 
       const sellAmountUsd = computeSellAmountUsd(
         data.sellAmountCryptoBaseUnit,
         data.sellAsset.precision,
         prices.sellAssetUsd,
       )
-
-      if (referralCode) logger.debug(`Found referral code ${referralCode} for user ${data.userId}`)
 
       const swap = toSwap(
         await this.prisma.swap.create({
@@ -148,7 +135,6 @@ export class SwapsService {
             isStreaming: data.isStreaming ?? false,
             metadata: (data.metadata ?? {}) as Prisma.InputJsonValue,
             userId: data.userId ?? 'api',
-            referralCode,
             sellAssetUsd: prices.sellAssetUsd,
             buyAssetUsd: prices.buyAssetUsd,
             partnerAddress: partner.partnerAddress,
@@ -165,7 +151,6 @@ export class SwapsService {
       logger.log(
         [
           `Swap created: ${swap.swapId}`,
-          referralCode && `referral ${referralCode}`,
           (partner.partnerCode ?? partner.partnerAddress) && `partner ${partner.partnerCode ?? partner.partnerAddress}`,
           sellAmountUsd && `$${sellAmountUsd}`,
         ]
@@ -178,11 +163,6 @@ export class SwapsService {
       logger.error('Failed to create swap', error)
       throw error
     }
-  }
-
-  private async getReferralCode(userId: string | undefined): Promise<string | null> {
-    if (!userId) return null
-    return this.userServiceClient.getUserReferralCode(userId)
   }
 
   private async resolvePartner(
@@ -251,12 +231,6 @@ export class SwapsService {
         }),
       )
 
-      try {
-        await this.sendStatusUpdateNotification(swap)
-      } catch (err) {
-        logger.error(`Failed to send notification for swap ${swap.swapId}:`, err)
-      }
-
       logger.log(`Swap status updated for swap: ${swap.swapId} (${swap.status})`)
 
       return swap
@@ -288,19 +262,6 @@ export class SwapsService {
     logger.log(`Transaction details updated for swap: ${swap.swapId}`)
 
     return swap
-  }
-
-  private async sendStatusUpdateNotification(swap: Swap) {
-    if (swap.userId === 'api') return
-
-    const notification = buildStatusNotification(swap)
-    if (!notification) return
-
-    await this.notificationsClient.createNotification({
-      ...notification,
-      swapId: swap.swapId,
-      userId: swap.userId,
-    })
   }
 
   async getSwapById(swapId: string): Promise<Swap | null> {
@@ -546,80 +507,6 @@ export class SwapsService {
     })
 
     return swaps.map(toSwap)
-  }
-
-  async calculateReferralFees(referralCode: string, startDate?: Date, endDate?: Date): Promise<Fees> {
-    logger.log(
-      `Calculating referral fees for code: ${referralCode}, period: ${startDate?.toISOString()} - ${endDate?.toISOString()}`,
-    )
-
-    const fees = await this.aggregateFees({
-      baseWhere: { referralCode, isAffiliateVerified: true, status: 'SUCCESS', origin: 'web' },
-      startDate,
-      endDate,
-      calcFee: (swap) => {
-        const fee = calculateFeeForSwap(swap)
-        if (!fee) return null
-        return { feeUsd: fee.feeUsd * REFERRER_FEE_RATE, volumeUsd: fee.volumeUsd }
-      },
-    })
-
-    logger.log(
-      `Referral fees for ${referralCode}\n` +
-        `  period:   ${fees.periodCount} swaps, $${fees.periodVolumeUsd.toFixed(2)} volume, $${fees.periodFeesUsd.toFixed(2)} fee\n` +
-        `  all-time: ${fees.allTimeCount} swaps, $${fees.allTimeFeesUsd.toFixed(2)} fee`,
-    )
-
-    return {
-      swapCount: fees.periodCount,
-      periodVolumeUsd: fees.periodVolumeUsd.toFixed(2),
-      periodFeeUsd: fees.periodFeesUsd.toFixed(2),
-      allTimeFeeUsd: fees.allTimeFeesUsd.toFixed(2),
-      periodStart: startDate?.toISOString(),
-      periodEnd: endDate?.toISOString(),
-    }
-  }
-
-  private async aggregateFees(params: AggregateFeesParams): Promise<FeeTotals> {
-    const { baseWhere, startDate, endDate, calcFee } = params
-
-    const rows = await this.prisma.swap.findMany({ where: baseWhere })
-
-    const isInPeriod = (createdAt: Date): boolean => {
-      if (startDate && createdAt < startDate) return false
-      if (endDate && createdAt > endDate) return false
-      return true
-    }
-
-    let periodCount = 0
-    let periodVolumeUsd = 0
-    let periodFeesUsd = 0
-    let allTimeCount = 0
-    let allTimeFeesUsd = 0
-
-    for (const row of rows) {
-      const swap = toSwap(row)
-
-      const result = calcFee(swap)
-      if (!result) continue
-
-      allTimeCount += 1
-      allTimeFeesUsd += result.feeUsd
-
-      if (isInPeriod(swap.createdAt)) {
-        periodCount += 1
-        periodVolumeUsd += result.volumeUsd
-        periodFeesUsd += result.feeUsd
-      }
-    }
-
-    return {
-      periodCount,
-      periodVolumeUsd,
-      periodFeesUsd,
-      allTimeCount,
-      allTimeFeesUsd,
-    }
   }
 
   async checkSwapStatus(swapId: string): Promise<SwapStatusResponse> {

@@ -1,17 +1,11 @@
-import type { CreateSwapDto } from '@shapeshift/shared-types'
-
 import { SwapsService } from '../swaps.service'
+import type { CreateSwapDto } from '../types'
 
 // unchained-client is ESM; ts-jest can't transform it and nothing here uses it.
 jest.mock('@shapeshiftoss/unchained-client', () => ({ TxStatus: {} }))
 
 // contracts reaches lodash-es, which is ESM for the same reason, and only the block time lookup needs it.
 jest.mock('@shapeshiftoss/contracts', () => ({ viemClientByChainId: {} }))
-
-// The constructor eagerly builds HTTP clients that require these.
-process.env.NOTIFICATIONS_SERVICE_URL ??= 'http://notifications.test'
-process.env.USER_SERVICE_URL ??= 'http://user.test'
-process.env.SERVICE_API_KEY ??= 'test-api-key'
 
 type AffiliateRow = {
   partnerCode: string
@@ -32,7 +26,6 @@ const asset = {
   precision: 18,
 }
 
-// No userId: getReferralCode short-circuits, so the user-service client stays out.
 const swapRequest = (overrides: Partial<CreateSwapDto> = {}): CreateSwapDto =>
   ({
     swapId: 'swap-1',

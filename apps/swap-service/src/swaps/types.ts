@@ -1,9 +1,53 @@
 import { Type } from 'class-transformer'
 import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator'
 
-import type { AttributionStatus, Prisma, Swap as PrismaSwap } from '@shapeshift/prisma'
 import type { SwapMetadata, SwapperName } from '@shapeshiftoss/swapper'
 import type { Asset } from '@shapeshiftoss/types'
+
+import type { AttributionStatus, Swap as PrismaSwap } from '../prisma/client'
+
+export type SwapStatus = 'IDLE' | 'PENDING' | 'SUCCESS' | 'FAILED'
+
+export interface CreateSwapDto {
+  swapId: string
+  userId?: string
+  sellAsset: Asset
+  buyAsset: Asset
+  sellTxHash?: string
+  sellAmountCryptoBaseUnit: string
+  expectedBuyAmountCryptoBaseUnit: string
+  source: string
+  swapperName: SwapperName
+  sellAccountId: string
+  buyAccountId: string
+  receiveAddress: string
+  affiliateBps: number
+  shapeshiftBps: number
+  isStreaming?: boolean
+  metadata?: Record<string, any>
+  partnerAddress?: string
+  partnerBps?: number
+  partnerCode?: string
+  origin?: 'web' | 'api'
+  quotedAt?: string
+}
+
+export interface UpdateSwapStatusDto {
+  swapId: string
+  status: SwapStatus
+  sellTxHash?: string
+  buyTxHash?: string
+  txLink?: string
+  statusMessage?: string
+}
+
+export interface SwapStatusResponse {
+  status: SwapStatus
+  sellTxHash?: string
+  buyTxHash?: string
+  txLink?: string
+  statusMessage: string
+}
 
 export type Swap = Omit<
   PrismaSwap,
@@ -44,21 +88,6 @@ export type UsdPrices = {
   affiliateAssetUsd: string | null
 }
 
-export type FeeTotals = {
-  periodCount: number
-  periodVolumeUsd: number
-  periodFeesUsd: number
-  allTimeCount: number
-  allTimeFeesUsd: number
-}
-
-export type AggregateFeesParams = {
-  baseWhere: Prisma.SwapWhereInput
-  startDate?: Date
-  endDate?: Date
-  calcFee: (swap: Swap) => { feeUsd: number; volumeUsd: number } | null
-}
-
 export type PaginatedSwaps = {
   swaps: Swap[]
   nextCursor: string | null
@@ -75,10 +104,4 @@ export class PaginationQueryDto {
   @IsOptional()
   @IsString()
   cursor?: string
-}
-
-export type StatusNotification = {
-  title: string
-  body: string
-  type: 'SWAP_COMPLETED' | 'SWAP_FAILED'
 }

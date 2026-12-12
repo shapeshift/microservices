@@ -1,7 +1,7 @@
 import type BigNumber from 'bignumber.js'
 
+import type { Swap as PrismaSwap } from '../../apps/swap-service/src/prisma/client'
 import type { FeeResult } from '../../apps/swap-service/src/swaps/partner-fee'
-import type { Swap as PrismaSwap } from '../../packages/prisma'
 
 export type PartnerAccrual = {
   partnerCode: string

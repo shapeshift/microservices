@@ -1,7 +1,7 @@
 {
   "name": "@shapeshift/swap-service",
   "version": "0.0.1",
-  "description": "Swap and notification microservice",
+  "description": "Swap microservice",
   "main": "dist/main.js",
   "scripts": {
     "clean": "rm -rf .turbo dist node_modules",
@@ -14,9 +14,8 @@
     "test:watch": "yarn run -T jest --config jest.config.ts --watch"
   },
   "dependencies": {
-    "@shapeshift/prisma": "workspace:*",
-    "@shapeshift/shared-types": "workspace:*",
-    "@shapeshift/shared-utils": "workspace:*",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "@shapeshiftoss/contracts": "^2.2.0",
     "jsonwebtoken": "^9.0.3",
     "siwe": "^3.0.0"

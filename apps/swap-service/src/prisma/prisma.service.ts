@@ -1,6 +1,6 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common'
 
-import { createPrismaAdapter, PrismaClient } from '@shapeshift/prisma'
+import { createPrismaAdapter, PrismaClient } from './client'
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
