@@ -122,6 +122,16 @@ All migrations are managed from the root using a shared Prisma schema at `prisma
 DATABASE_URL="postgresql://..." yarn db:migrate:status
 ```
 
+## Deployment
+
+The swap service is deployed to the `microservices` [Railway](https://railway.com/) project: `develop` to the `develop` environment and `main` to `production`. The service is declared in [`.railway/railway.ts`](.railway/railway.ts), and the `Railway Config` workflow runs `railway config apply` on every push to those branches. The file is a partial that owns only the swap service, so the Postgres databases stay out of it. Service variables and custom domains are managed in the Railway dashboard, not in `.railway/railway.ts`.
+
+Preview changes locally before merging:
+
+```bash
+RAILWAY_PROJECT_ID=df5fb57b-b50c-4705-a462-c06b0cec3ac4 railway config plan --environment develop
+```
+
 ## API Documentation
 
 ### Swap Service Endpoints

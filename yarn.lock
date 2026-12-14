@@ -11194,6 +11194,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"graphql@npm:^16.10.0":
+  version: 16.15.0
+  resolution: "graphql@npm:16.15.0"
+  checksum: 10/95f0932151ff65ff4bbfb0ff4fea14c280fc811c2b4ddf3841e9e6e1ac1d6ba42e8171161463822024e785f554a66ed7842ae9b827fa0ad43776b55a6eca08bb
+  languageName: node
+  linkType: hard
+
 "graphql@npm:^17.0.2":
   version: 17.1.0
   resolution: "graphql@npm:17.1.0"
@@ -15163,6 +15170,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"railway@npm:3.20.3":
+  version: 3.20.3
+  resolution: "railway@npm:3.20.3"
+  dependencies:
+    "@graphql-typed-document-node/core": "npm:^3.2.0"
+    graphql: "npm:^16.10.0"
+  bin:
+    railway-iac-ts: dist/iac/bin.js
+  checksum: 10/9d84bba7aa05fd43a7bd38c39711e7fec16774df4c5319b73823e2898a547004e43a05211c9b1209acf3f0b52e9c0144f47cdf6f897309235291704024c3940c
+  languageName: node
+  linkType: hard
+
 "randombytes@npm:2.1.0, randombytes@npm:^2.0.1, randombytes@npm:^2.1.0":
   version: 2.1.0
   resolution: "randombytes@npm:2.1.0"
@@ -16026,6 +16045,7 @@ __metadata:
     prettier: "npm:^3.4.2"
     prisma: "npm:7.10.1"
     protobufjs: "npm:^7.5.4"
+    railway: "npm:3.20.3"
     socket.io: "npm:^4.8.1"
     starknet: "npm:9.2.1"
     tronweb: "npm:^6.0.0"
