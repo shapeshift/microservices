@@ -1,5 +1,5 @@
 import type { OnModuleInit } from '@nestjs/common'
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common'
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
 
 import { normalizeEvmAddress } from '@shapeshiftoss/address-validation'
 import { bnOrZero } from '@shapeshiftoss/chain-adapters'
@@ -77,7 +77,7 @@ export class AffiliateService implements OnModuleInit {
     const walletAddress = normalizeEvmAddress(data.walletAddress)
     const receiveAddress = data.receiveAddress && normalizeEvmAddress(data.receiveAddress)
 
-    if (isReservedPartnerCode(partnerCode)) throw new BadRequestException('This partner code is reserved')
+    if (isReservedPartnerCode(partnerCode)) throw new ConflictException('Partner code unavailable')
 
     return this.withClaimLocks({ walletAddress, partnerCode }, async (tx) => {
       const claimed = await this.resolveAffiliateByWalletAddress(walletAddress, tx)
@@ -85,7 +85,7 @@ export class AffiliateService implements OnModuleInit {
       if (claimed) throw new ConflictException('Wallet is already a member of a partner')
 
       const existingCode = await tx.affiliate.findUnique({ where: { partnerCode } })
-      if (existingCode) throw new ConflictException('Partner code already taken')
+      if (existingCode) throw new ConflictException('Partner code unavailable')
 
       return tx.affiliate.create({ data: { walletAddress, receiveAddress, partnerCode, bps } })
     })
