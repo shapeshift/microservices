@@ -1,5 +1,5 @@
 import type { HttpException } from '@nestjs/common'
-import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common'
+import { ConflictException, NotFoundException } from '@nestjs/common'
 
 import type { Affiliate, AffiliateMember } from '../../prisma/client'
 import type { PrismaService } from '../../prisma/prisma.service'
@@ -155,7 +155,7 @@ describe('AffiliateService.createAffiliate', () => {
   it('rejects reserved partner codes (case-insensitive)', async () => {
     const service = new AffiliateService(makePrismaMock())
 
-    await expectRejection(register(service, 'ADMIN'), new BadRequestException('This partner code is reserved'))
+    await expectRejection(register(service, 'ADMIN'), new ConflictException('Partner code unavailable'))
   })
 
   it('rejects when partner code is already taken', async () => {
@@ -165,7 +165,7 @@ describe('AffiliateService.createAffiliate', () => {
       makePrismaMock({ affiliate: { findUnique: jest.fn().mockResolvedValue(taken), create } }),
     )
 
-    await expectRejection(register(service), new ConflictException('Partner code already taken'))
+    await expectRejection(register(service), new ConflictException('Partner code unavailable'))
     expect(create).not.toHaveBeenCalled()
   })
 })
