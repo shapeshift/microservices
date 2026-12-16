@@ -4756,18 +4756,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@shapeshiftoss/caip@npm:8.20.0, @shapeshiftoss/caip@npm:^8.18.0, @shapeshiftoss/caip@npm:^8.19.3, @shapeshiftoss/caip@npm:^8.20.0":
-  version: 8.20.0
-  resolution: "@shapeshiftoss/caip@npm:8.20.0"
+"@shapeshiftoss/caip@npm:8.21.0, @shapeshiftoss/caip@npm:^8.18.0, @shapeshiftoss/caip@npm:^8.19.3, @shapeshiftoss/caip@npm:^8.20.0, @shapeshiftoss/caip@npm:^8.21.0":
+  version: 8.21.0
+  resolution: "@shapeshiftoss/caip@npm:8.21.0"
   dependencies:
     axios: "npm:^1.13.5"
-  checksum: 10/d16064c83f1fc371aa36dad4f782ea8bed1e8972a8bb70c3e3b3cf7923a64fa7e97fe3c5278fbc1f8d886bb26eaa789ed729bb8bc96f9f42e5badda300db72f2
+  checksum: 10/a72cf5cb2592f9a50628c1e184b1eb60f71fdc5866b0d72c59dbda87e04a2a5f6efec5e05d610d93f7a9f19b598b6300c20244e3ef7d3aea20fb88b8fcfd1bbd
   languageName: node
   linkType: hard
 
-"@shapeshiftoss/chain-adapters@npm:11.11.0, @shapeshiftoss/chain-adapters@npm:^11.10.0":
-  version: 11.11.0
-  resolution: "@shapeshiftoss/chain-adapters@npm:11.11.0"
+"@shapeshiftoss/chain-adapters@npm:11.12.0, @shapeshiftoss/chain-adapters@npm:^11.12.0":
+  version: 11.12.0
+  resolution: "@shapeshiftoss/chain-adapters@npm:11.12.0"
   dependencies:
     "@aptos-labs/ts-sdk": "npm:6.3.1"
     "@mysten/sui": "npm:2.31.2"
@@ -4776,7 +4776,7 @@ __metadata:
     "@near-js/transactions": "npm:^2.5.1"
     "@near-js/utils": "npm:^2.5.1"
     "@shapeshiftoss/address-validation": "npm:^1.1.0"
-    "@shapeshiftoss/caip": "npm:^8.20.0"
+    "@shapeshiftoss/caip": "npm:^8.21.0"
     "@shapeshiftoss/hdwallet-core": "npm:^1.62.41"
     "@shapeshiftoss/hdwallet-ledger": "npm:^1.62.41"
     "@shapeshiftoss/types": "npm:^9.5.0"
@@ -4796,7 +4796,7 @@ __metadata:
     node-polyglot: "npm:^2.4.0"
     p-queue: "npm:^8.0.1"
     viem: "npm:2.55.11"
-  checksum: 10/f4b30395f2faf8e4d009915a81356cf17e7f371f4d712e1dc67b018448ceabde3b11f4324fe04b7e1b86713628fd61fd055fece7097b4979ec195f8b4a9c69cb
+  checksum: 10/3c771dc67af7ff956ac30f41932aad3df18d2a17fe1428b750c42727836755b882eb0c048d0b2f52dba3990ea12686b80c193e1b3e2bf002eb840e82c986ad17
   languageName: node
   linkType: hard
 
@@ -4813,7 +4813,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@shapeshiftoss/contracts@npm:^2.0.0, @shapeshiftoss/contracts@npm:^2.1.3, @shapeshiftoss/contracts@npm:^2.2.0":
+"@shapeshiftoss/contracts@npm:^2.0.0, @shapeshiftoss/contracts@npm:^2.2.0":
   version: 2.2.0
   resolution: "@shapeshiftoss/contracts@npm:2.2.0"
   dependencies:
@@ -4894,9 +4894,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@shapeshiftoss/swapper@npm:20.8.0":
-  version: 20.8.0
-  resolution: "@shapeshiftoss/swapper@npm:20.8.0"
+"@shapeshiftoss/swapper@npm:20.10.0":
+  version: 20.10.0
+  resolution: "@shapeshiftoss/swapper@npm:20.10.0"
   dependencies:
     "@arbitrum/sdk": "npm:^4.0.1"
     "@avnu/avnu-sdk": "npm:^4.0.1"
@@ -4907,13 +4907,13 @@ __metadata:
     "@gobob/bob-sdk": "npm:6.0.1"
     "@mysten/sui": "npm:2.31.2"
     "@shapeshiftoss/bitcoinjs-lib": "npm:7.0.0-shapeshift.3"
-    "@shapeshiftoss/caip": "npm:^8.19.3"
-    "@shapeshiftoss/chain-adapters": "npm:^11.10.0"
-    "@shapeshiftoss/contracts": "npm:^2.1.3"
+    "@shapeshiftoss/caip": "npm:^8.21.0"
+    "@shapeshiftoss/chain-adapters": "npm:^11.12.0"
+    "@shapeshiftoss/contracts": "npm:^2.2.0"
     "@shapeshiftoss/hdwallet-core": "npm:^1.62.41"
-    "@shapeshiftoss/types": "npm:^9.4.0"
+    "@shapeshiftoss/types": "npm:^9.5.0"
     "@shapeshiftoss/unchained-client": "npm:^10.17.0"
-    "@shapeshiftoss/utils": "npm:^2.3.0"
+    "@shapeshiftoss/utils": "npm:^2.4.0"
     "@sniptt/monads": "npm:^0.5.10"
     "@solana/web3.js": "npm:1.98.0"
     "@ston-fi/omniston-sdk": "npm:^0.7.8"
@@ -4933,7 +4933,7 @@ __metadata:
     retry-axios: "npm:^2.6.0"
     uuid: "npm:^9.0.0"
     viem: "npm:2.55.11"
-  checksum: 10/4a6b7a03d7079a194e0885c878f3a79d0f0bed2fec0126edb74538568d6c565a833a531341943cd22f82cb5fad550eb62d9463ed37c0db109600eb1f23eba047
+  checksum: 10/e4116e46b8888e595e16efc6f6bca88c4e7fc6eb1c43dc2de5068fe4d772cadea26bc7c44be46e415fb49b37cfca6fc40a60c86c4913937733598e83f79bf655
   languageName: node
   linkType: hard
 
@@ -4966,7 +4966,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@shapeshiftoss/utils@npm:^2.0.0, @shapeshiftoss/utils@npm:^2.3.0":
+"@shapeshiftoss/utils@npm:^2.0.0":
   version: 2.3.0
   resolution: "@shapeshiftoss/utils@npm:2.3.0"
   dependencies:
@@ -16021,9 +16021,9 @@ __metadata:
     "@nestjs/schematics": "npm:^11.0.0"
     "@nestjs/websockets": "npm:^11.1.6"
     "@shapeshiftoss/address-validation": "npm:^1.1.0"
-    "@shapeshiftoss/caip": "npm:8.20.0"
-    "@shapeshiftoss/chain-adapters": "npm:11.11.0"
-    "@shapeshiftoss/swapper": "npm:20.8.0"
+    "@shapeshiftoss/caip": "npm:8.21.0"
+    "@shapeshiftoss/chain-adapters": "npm:11.12.0"
+    "@shapeshiftoss/swapper": "npm:20.10.0"
     "@shapeshiftoss/types": "npm:9.5.0"
     "@shapeshiftoss/unchained-client": "npm:10.17.0"
     "@types/express": "npm:^5.0.5"
