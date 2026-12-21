@@ -87,7 +87,25 @@
     "typescript-eslint": "^8.20.0"
   },
   "resolutions": {
-    "google-protobuf": "3.15.7"
+    "ajv@npm:8.11.2": "8.20.0",
+    "ajv@npm:8.17.1": "8.20.0",
+    "effect@npm:3.20.0": "3.22.1",
+    "axios@npm:0.27.2": "0.36.0",
+    "axios@npm:^0.21.2": "0.36.0",
+    "bn.js@npm:5.2.1": "5.2.5",
+    "picomatch@npm:4.0.2": "4.0.7",
+    "google-protobuf": "3.15.7",
+    "axios@npm:1.11.0": "1.22.0",
+    "axios@npm:1.12.2": "1.22.0",
+    "axios@npm:1.13.2": "1.22.0",
+    "ws@npm:8.5.0": "8.23.4",
+    "ws@npm:8.17.1": "8.23.4",
+    "ws@npm:~8.17.1": "8.23.4",
+    "ws@npm:8.18.0": "8.23.4",
+    "ws@npm:8.18.3": "8.23.4",
+    "ws@npm:8.20.1": "8.23.4",
+    "ws@npm:8.21.0": "8.23.4",
+    "ws@npm:7.4.6": "7.5.16"
   },
   "packageManager": "yarn@4.7.0"
 }
