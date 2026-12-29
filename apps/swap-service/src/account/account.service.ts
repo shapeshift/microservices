@@ -1,4 +1,12 @@
-import { ConflictException, HttpException, Inject, Injectable, UnauthorizedException } from '@nestjs/common'
+import {
+  BadRequestException,
+  ConflictException,
+  HttpException,
+  Inject,
+  Injectable,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common'
 import { isAPIError } from 'better-auth/api'
 
 import type { PartnerUser } from '../prisma/client'
@@ -7,6 +15,7 @@ import { PrismaService } from '../prisma/prisma.service'
 
 import type { AccountAuth } from './account-auth'
 import { ACCOUNT_AUTH } from './account-auth'
+import { AccountLimitsService } from './account-limits.service'
 import type {
   AccountResponse,
   LoginDto,
@@ -17,7 +26,7 @@ import type {
   VerifyDto,
 } from './types'
 
-const CODE_COOLDOWN_MS = 60 * 1000
+const INVALID_CODE_MESSAGE = 'Invalid or expired code. After 3 wrong tries, ask for a new one'
 
 const toAccountResponse = (user: PartnerUser): AccountResponse => ({
   email: user.email,
@@ -50,47 +59,61 @@ const run = async <T>(fn: () => Promise<T>): Promise<T> => {
 
 @Injectable()
 export class AccountService {
+  private readonly logger = new Logger(AccountService.name)
+
   constructor(
     private readonly prisma: PrismaService,
+    private readonly limits: AccountLimitsService,
     @Inject(ACCOUNT_AUTH) private readonly auth: AccountAuth,
   ) {}
 
   async signUp({ email, password }: SignUpDto): Promise<void> {
+    await this.limits.assertCanSendCode('verify', email)
     // An unverified sign-up proves nothing about who owns the email, so a new one replaces it
     await this.prisma.partnerUser.deleteMany({ where: { email, emailVerified: false } })
     await run(() => this.auth.api.signUpEmail({ body: { email, password, name: '' } }))
   }
 
   async login({ email, password }: LoginDto): Promise<LoginResponse> {
-    const token = await this.tryLogin(email, password)
-    if (!token) await this.sendVerificationCode(email)
+    const token = await this.checkPassword(email, password)
+    if (!token) {
+      // Limited means a code went out recently, so the verify screen is still the right next step
+      await this.sendVerificationCode(email).catch((error: unknown) => {
+        if (!(error instanceof HttpException)) throw error
+      })
+    }
     return { token }
   }
 
   // The password is checked before the code: otherwise someone could sign up with another person's email and have
   // its owner verify an account whose password they did not choose.
   async verify({ email, password, code }: VerifyDto): Promise<LoginResponse> {
-    const existing = await this.tryLogin(email, password)
+    const existing = await this.checkPassword(email, password)
     if (existing) return { token: existing }
 
-    await run(() => this.auth.api.verifyEmailOTP({ body: { email, otp: code } }))
+    await this.limits.assertCanGuessCode('verify', email)
+    await this.checkCode(() => this.auth.api.verifyEmailOTP({ body: { email, otp: code } }))
     return { token: await this.tryLogin(email, password) }
   }
 
-  // Silent when nothing is sent, so callers cannot probe which emails exist
   async sendVerificationCode(email: string): Promise<void> {
-    const user = await this.prisma.partnerUser.findUnique({ where: { email } })
-    if (!user || user.emailVerified || (await this.isCoolingDown('email-verification', email))) return
-    await run(() => this.auth.api.sendVerificationOTP({ body: { email, type: 'email-verification' } }))
+    await this.limits.assertCanSendCode('verify', email)
+    this.inBackground(async () => {
+      const user = await this.prisma.partnerUser.findUnique({ where: { email } })
+      if (!user || user.emailVerified) return
+      await this.auth.api.sendVerificationOTP({ body: { email, type: 'email-verification' } })
+    })
   }
 
   async requestPasswordReset(email: string): Promise<void> {
-    if (await this.isCoolingDown('forget-password', email)) return
-    await run(() => this.auth.api.requestPasswordResetEmailOTP({ body: { email } }))
+    await this.limits.assertCanSendCode('reset', email)
+    this.inBackground(() => this.auth.api.requestPasswordResetEmailOTP({ body: { email } }))
   }
 
   async resetPassword({ email, password, code }: ResetPasswordDto): Promise<void> {
-    await run(() => this.auth.api.resetPasswordEmailOTP({ body: { email, password, otp: code } }))
+    await this.limits.assertCanGuessCode('reset', email)
+    await this.checkCode(() => this.auth.api.resetPasswordEmailOTP({ body: { email, password, otp: code } }))
+    await this.limits.clearLogin(email)
   }
 
   async logout(token: string): Promise<void> {
@@ -129,6 +152,29 @@ export class AccountService {
     }
   }
 
+  private async checkPassword(email: string, password: string): Promise<string | null> {
+    await this.limits.assertCanLogin(email)
+    const token = await this.tryLogin(email, password)
+    await this.limits.clearLogin(email)
+    return token
+  }
+
+  // One answer for a wrong, expired or used-up code and for an unknown email, so none can be told apart
+  private async checkCode(fn: () => Promise<unknown>): Promise<void> {
+    try {
+      await fn()
+    } catch (error) {
+      const apiError = toApiError(error)
+      if (apiError && apiError.statusCode < 500) throw new BadRequestException(INVALID_CODE_MESSAGE)
+      throw error
+    }
+  }
+
+  // Not awaited, so the response time does not reveal whether the email has an account
+  private inBackground(fn: () => Promise<unknown>): void {
+    fn().catch((error: unknown) => this.logger.error('Failed to send an account code', error))
+  }
+
   // null means the password is right but the email is not verified; a wrong password throws
   private async tryLogin(email: string, password: string): Promise<string | null> {
     try {
@@ -140,15 +186,5 @@ export class AccountService {
       if (apiError) throw new HttpException(apiError.message, apiError.statusCode)
       throw error
     }
-  }
-
-  private async isCoolingDown(type: 'email-verification' | 'forget-password', email: string): Promise<boolean> {
-    const recent = await this.prisma.partnerVerification.findFirst({
-      where: {
-        identifier: `${type}-otp-${email.toLowerCase()}`,
-        createdAt: { gt: new Date(Date.now() - CODE_COOLDOWN_MS) },
-      },
-    })
-    return recent !== null
   }
 }

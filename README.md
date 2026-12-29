@@ -32,7 +32,8 @@ Email accounts for the affiliate dashboard, under `/v1/account/*`. An account on
 
 - Account requests send the session in `x-account-token`, because `Authorization` carries the SIWE token.
 - `ACCOUNT_AUTH_SECRET` (32+ characters) is required.
-- No email provider is configured yet. Codes are printed in the service logs locally, and sending fails when `NODE_ENV=production`.
+- No email provider is configured yet. Sending fails unless `ACCOUNT_CODES_IN_LOGS=true`, which prints codes in the logs and is for local development only.
+- Limits per email, stored in `partner_limits`: one code a minute and 10 a day, 30 code guesses a day, 10 failed logins per 15 minutes.
 
 ## Getting Started
 
