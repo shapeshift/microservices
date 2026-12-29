@@ -26,6 +26,14 @@ shapeshift-backend/
 - **API**: `/swaps/*`
 - **WebSocket**: Real-time updates
 
+### Partner accounts (`apps/swap-service/src/account`)
+
+Email accounts for the affiliate dashboard, under `/v1/account/*`. An account only holds a profile and a link to a wallet: affiliates, fees, members and payouts are unchanged and still require the wallet's SIWE signature.
+
+- Account requests send the session in `x-account-token`, because `Authorization` carries the SIWE token.
+- `ACCOUNT_AUTH_SECRET` (32+ characters) is required.
+- No email provider is configured yet. Codes are printed in the service logs locally, and sending fails when `NODE_ENV=production`.
+
 ## Getting Started
 
 ### Prerequisites
