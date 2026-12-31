@@ -4,46 +4,22 @@ import { SiweAuthGuard, SiweRequest } from '../affiliate/siwe-auth.guard'
 
 import { AccountGuard, AccountRequest } from './account.guard'
 import { AccountService } from './account.service'
-import { EmailDto, LoginDto, ResetPasswordDto, SignUpDto, UpdateProfileDto, VerifyDto } from './types'
+import { EmailDto, LoginDto, UpdateProfileDto } from './types'
 
 @Controller('v1/account')
 export class AccountController {
   constructor(private readonly accountService: AccountService) {}
 
-  @Post('sign-up')
+  @Post('login-link')
   @HttpCode(204)
-  async signUp(@Body() data: SignUpDto) {
-    await this.accountService.signUp(data)
-  }
-
-  @Post('verify')
-  @HttpCode(200)
-  async verify(@Body() data: VerifyDto) {
-    return this.accountService.verify(data)
-  }
-
-  @Post('resend-code')
-  @HttpCode(204)
-  async resendCode(@Body() data: EmailDto) {
-    await this.accountService.sendVerificationCode(data.email)
+  async sendLoginLink(@Body() data: EmailDto) {
+    await this.accountService.sendLoginLink(data.email)
   }
 
   @Post('login')
   @HttpCode(200)
   async login(@Body() data: LoginDto) {
-    return this.accountService.login(data)
-  }
-
-  @Post('forgot-password')
-  @HttpCode(204)
-  async forgotPassword(@Body() data: EmailDto) {
-    await this.accountService.requestPasswordReset(data.email)
-  }
-
-  @Post('reset-password')
-  @HttpCode(204)
-  async resetPassword(@Body() data: ResetPasswordDto) {
-    await this.accountService.resetPassword(data)
+    return this.accountService.login(data.token)
   }
 
   @UseGuards(AccountGuard)

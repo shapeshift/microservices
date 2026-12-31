@@ -1,9 +1,4 @@
-import { IsEmail, IsOptional, IsString, Length, Matches, MaxLength } from 'class-validator'
-
-const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[_.()@&%#$]).{8,128}$/
-const PASSWORD_MESSAGE =
-  'Password must be 8-128 characters with a lowercase letter, an uppercase letter, a number and one of _.()@&%#$'
-const CODE_MESSAGE = 'Code must be 6 digits'
+import { IsEmail, IsOptional, IsString, Matches, MaxLength } from 'class-validator'
 
 export interface AccountResponse {
   email: string
@@ -14,8 +9,7 @@ export interface AccountResponse {
 }
 
 export interface LoginResponse {
-  // null when the email still has to be verified; a fresh code has been sent
-  token: string | null
+  token: string
 }
 
 export class EmailDto {
@@ -24,25 +18,9 @@ export class EmailDto {
   email: string
 }
 
-export class SignUpDto extends EmailDto {
-  @Matches(PASSWORD_REGEX, { message: PASSWORD_MESSAGE })
-  password: string
-}
-
-export class LoginDto extends EmailDto {
-  @IsString()
-  @Length(1, 128)
-  password: string
-}
-
-export class VerifyDto extends LoginDto {
-  @Matches(/^\d{6}$/, { message: CODE_MESSAGE })
-  code: string
-}
-
-export class ResetPasswordDto extends SignUpDto {
-  @Matches(/^\d{6}$/, { message: CODE_MESSAGE })
-  code: string
+export class LoginDto {
+  @Matches(/^[a-zA-Z]{32}$/, { message: 'Invalid login link' })
+  token: string
 }
 
 export class UpdateProfileDto {

@@ -1,6 +1,6 @@
 import { betterAuth } from 'better-auth'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
-import { bearer, emailOTP } from 'better-auth/plugins'
+import { bearer, magicLink } from 'better-auth/plugins'
 
 import { env } from '../env'
 import type { PrismaService } from '../prisma/prisma.service'
@@ -20,24 +20,14 @@ export const createAccountAuth = (prisma: PrismaService, email: AccountEmailServ
     session: { modelName: 'partnerSession' },
     account: { modelName: 'partnerCredential' },
     verification: { modelName: 'partnerVerification' },
-    emailAndPassword: {
-      enabled: true,
-      requireEmailVerification: true,
-      revokeSessionsOnPasswordReset: true,
-      // sign-up answers the same whether or not the email is taken; only its owner is told
-      onExistingUserSignUp: ({ user }) => email.send({ type: 'already-registered', to: user.email }),
-    },
-    emailVerification: { sendOnSignUp: true, sendOnSignIn: false },
     plugins: [
       bearer(),
-      emailOTP({
-        otpLength: 6,
+      magicLink({
         expiresIn: 600,
-        allowedAttempts: 3,
-        storeOTP: 'hashed',
-        overrideDefaultEmailVerification: true,
-        sendVerificationOTP: ({ email: to, otp, type }) =>
-          email.send({ type: type === 'forget-password' ? 'reset' : 'verify', to, code: otp }),
+        storeToken: 'hashed',
+        // In the fragment, which browsers never send, so the token stays out of server logs and referrers
+        sendMagicLink: ({ email: to, token }) =>
+          email.send({ to, link: `${env.ACCOUNT_DASHBOARD_URL}/#login=${token}` }),
       }),
     ],
   })

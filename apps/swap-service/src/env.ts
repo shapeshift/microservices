@@ -32,7 +32,12 @@ const schema = z.object({
       'SIWE_ALLOWED_ORIGINS must contain exact HTTPS origins (HTTP localhost is allowed)',
     ),
   ACCOUNT_AUTH_SECRET: z.string().min(32),
-  ACCOUNT_CODES_IN_LOGS: z
+  ACCOUNT_DASHBOARD_URL: z
+    .string()
+    .url()
+    .default('https://dashboard.affiliate.shapeshift.com')
+    .transform((value) => value.replace(/\/+$/, '')),
+  ACCOUNT_LINKS_IN_LOGS: z
     .enum(['true', 'false'])
     .default('false')
     .transform((value) => value === 'true'),

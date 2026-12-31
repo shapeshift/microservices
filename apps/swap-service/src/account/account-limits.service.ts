@@ -3,44 +3,24 @@ import * as crypto from 'crypto'
 
 import { PrismaService } from '../prisma/prisma.service'
 
-export type CodePurpose = 'verify' | 'reset'
-
 const MINUTE = 60
 const DAY = 24 * 60 * MINUTE
 
-const CODES_PER_DAY = 10
-const GUESSES_PER_DAY = 30
-const LOGIN_FAILURES = 10
-const LOGIN_WINDOW = 15 * MINUTE
+const LINKS_PER_DAY = 10
 
 const tooMany = (message: string) => new HttpException(message, HttpStatus.TOO_MANY_REQUESTS)
 
 // public-api limits by IP; these limit by email, so spreading requests over many addresses does not help.
-// They count whether or not the email has an account, so being limited reveals nothing.
+// Requests count whether or not the email has an account, so being limited reveals nothing.
 @Injectable()
 export class AccountLimitsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async assertCanSendCode(purpose: CodePurpose, email: string): Promise<void> {
-    if (!(await this.consume(`${purpose}-cooldown`, email, 1, MINUTE)))
-      throw tooMany('Please wait a minute before asking for another code')
-    if (!(await this.consume(`${purpose}-codes`, email, CODES_PER_DAY, DAY)))
-      throw tooMany('Too many codes requested for this email. Try again tomorrow')
-  }
-
-  async assertCanGuessCode(purpose: CodePurpose, email: string): Promise<void> {
-    if (!(await this.consume(`${purpose}-guesses`, email, GUESSES_PER_DAY, DAY)))
-      throw tooMany('Too many codes tried for this email. Try again tomorrow')
-  }
-
-  // Counted before the password is checked, so parallel attempts cannot slip through
-  async assertCanLogin(email: string): Promise<void> {
-    if (!(await this.consume('login', email, LOGIN_FAILURES, LOGIN_WINDOW)))
-      throw tooMany('Too many login attempts. Try again in 15 minutes or reset your password')
-  }
-
-  async clearLogin(email: string): Promise<void> {
-    await this.prisma.partnerLimit.deleteMany({ where: { key: this.toKey('login', email) } })
+  async assertCanSendLink(email: string): Promise<void> {
+    if (!(await this.consume('link-cooldown', email, 1, MINUTE)))
+      throw tooMany('Please wait a minute before asking for another link')
+    if (!(await this.consume('links', email, LINKS_PER_DAY, DAY)))
+      throw tooMany('Too many links requested for this email. Try again tomorrow')
   }
 
   private toKey(scope: string, email: string): string {
