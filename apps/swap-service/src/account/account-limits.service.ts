@@ -24,7 +24,7 @@ export class AccountLimitsService {
   }
 
   private toKey(scope: string, email: string): string {
-    return `${scope}:${crypto.createHash('sha256').update(email.toLowerCase()).digest('hex')}`
+    return `${scope}:${crypto.createHash('sha256').update(email).digest('hex')}`
   }
 
   // One atomic statement on the database clock, so it holds across requests and replicas

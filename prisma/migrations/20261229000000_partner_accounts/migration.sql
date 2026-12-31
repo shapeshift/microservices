@@ -59,6 +59,15 @@ CREATE TABLE "partner_verifications" (
     CONSTRAINT "partner_verifications_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "partner_limits" (
+    "key" TEXT NOT NULL,
+    "count" INTEGER NOT NULL,
+    "expires_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "partner_limits_pkey" PRIMARY KEY ("key")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "partner_users_email_key" ON "partner_users"("email");
 
@@ -77,9 +86,11 @@ CREATE INDEX "partner_credentials_user_id_idx" ON "partner_credentials"("user_id
 -- CreateIndex
 CREATE INDEX "partner_verifications_identifier_idx" ON "partner_verifications"("identifier");
 
+-- CreateIndex
+CREATE INDEX "partner_limits_expires_at_idx" ON "partner_limits"("expires_at");
+
 -- AddForeignKey
 ALTER TABLE "partner_sessions" ADD CONSTRAINT "partner_sessions_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "partner_users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "partner_credentials" ADD CONSTRAINT "partner_credentials_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "partner_users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
